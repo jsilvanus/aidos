@@ -50,9 +50,8 @@ now" because no group identity existed.
    the speed of one device holding the whole model, minus per-token network round trips.
 6. **ONNX models** (Laya, Whisper, SmolVLM) have no built-in cross-device split, and every one we run
    fits on a phone. They take part in delegation only.
-7. **Android**: the inference group uses the Engine host's D49 `specialUse` foreground service.
-   Earlier code declared `dataSync`, whose Android 15 time cap was unsuitable for a working day.
-   The special-use choice still depends on the physical-device acceptance test at targetSdk 35.
+7. **Android**: `EngineService` declares FGS type `dataSync`, which Android 15 caps at 6 h per 24 h
+   at targetSdk 35. A working-day helper needs another type (D49 already lists this as open).
 
 ## Design
 
@@ -226,8 +225,8 @@ node to DRAINING.
 
 ### Android
 
-- FGS type for hosting: D49 settled `specialUse` for the Engine host (finding 7); the device
-  acceptance test must still confirm that it survives OEM battery management.
+- FGS type for hosting: `dataSync` is not enough for a working day (finding 7). Group hosting uses
+  a type decided in D49's open item (candidates `specialUse` with a justification, `connectedDevice`);
   this RFC depends on that decision and does not make it.
 - While in a group: `WifiLock` in low-latency mode, a partial wake lock, and an ongoing notification
   "Sharing compute with <group label>" with a Stop action.

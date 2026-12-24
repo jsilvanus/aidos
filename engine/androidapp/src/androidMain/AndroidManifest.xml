@@ -26,7 +26,7 @@
 
     <!-- Required for foreground service (RFC-0103) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- The ongoing notification is a real UI surface (RFC-0103), not optional chrome -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -81,11 +81,8 @@
             android:process=":native_inference"
             android:enabled="true"
             android:exported="true"
-            android:foregroundServiceType="specialUse"
+            android:foregroundServiceType="dataSync"
             android:permission="fi.italeino.aidos.engine.HANDSHAKE">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Offline AI model inference and durable agent execution" />
             <!-- Binder handshake interface (RFC-0103): signature-protected by permission above -->
             <intent-filter>
                 <action android:name="fi.italeino.aidos.engine.HANDSHAKE" />

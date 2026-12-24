@@ -114,8 +114,6 @@ files:
   - engine/androidapp/src/androidMain/AndroidManifest.xml
   - engine/androidapp/src/androidMain/res/values/strings.xml
   - engine/androidapp/src/androidMain/res/values/themes.xml
-  - docs/android-fgs-device-test.md
-  - scripts/android/run-device-test.ps1
 ```
 
 ## Post-MVP Work
