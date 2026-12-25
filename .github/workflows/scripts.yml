@@ -1,0 +1,23 @@
+name: scripts
+
+# The Android device-test runner is PowerShell that only a person with a phone runs. This runs it
+# against a fake adb.
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/android/**', 'engine/androidapp/src/androidMain/**', '.github/workflows/scripts.yml']
+  pull_request:
+    paths: ['scripts/android/**', 'engine/androidapp/src/androidMain/**', '.github/workflows/scripts.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  device-test-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the device-test runner against a fake adb
+        shell: pwsh
+        run: ./scripts/android/test/run-device-test.Tests.ps1
