@@ -66,11 +66,16 @@ function Resolve-Adb {
     return $candidate
 }
 
+# A simple function reading $args, on purpose. Declaring a [Parameter()] would make it an advanced
+# function, whose common parameters swallow adb's own flags: "logcat -d -v" arrives as -Debug and
+# -Verbose, so adb gets a plain "logcat" and never returns, and "monkey -p" / "ps -A" fail to bind.
 function Invoke-Adb {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-    $output = & $script:Adb -s $Serial @Arguments 2>&1
+    # Windows PowerShell 5.1 turns redirected native stderr into a terminating error under "Stop",
+    # and adb and monkey write progress to stderr. The exit code decides instead.
+    $ErrorActionPreference = "Continue"
+    $output = & $script:Adb -s $Serial @args 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) {
-        throw "adb $($Arguments -join ' ') failed: $($output -join [Environment]::NewLine)"
+        throw "adb $($args -join ' ') failed: $($output -join [Environment]::NewLine)"
     }
     return $output
 }
@@ -172,8 +177,10 @@ foreach ($item in $selectedCases) {
     Invoke-Adb logcat -c
     $startedAt = Get-Date
 
-    if ($item.Id -eq 4 -and (Read-Host "Kill the app processes now? [y/N]") -eq "y") {
-        Invoke-Adb shell am kill $Package | Out-Host
+    if ($item.Id -eq 4 -and (Read-Host "Kill the native_inference process now? [y/N]") -eq "y") {
+        # "am kill" spares a process with a foreground service, so it would not test anything here.
+        # run-as works because this is the debug build.
+        Invoke-Adb shell "run-as $Package kill -9 `$(pidof ${Package}:native_inference)" | Out-Host
     }
     if ($item.Id -eq 6 -and (Read-Host "Force-stop the app now? [y/N]") -eq "y") {
         Invoke-Adb shell am force-stop $Package | Out-Host
