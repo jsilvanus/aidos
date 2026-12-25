@@ -102,7 +102,12 @@ class RetentionWiringTest {
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             onReport = { _, r -> report.complete(r) },
         )
-        RuntimeCompositionRoot(anthropicApiKey = { null }, userDriver = u, retention = maintenance).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { null },
+            userDriver = u,
+            retention = maintenance,
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = d, runId = runId, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
             idGen = { nextId() }, nowIso = { nowIso },

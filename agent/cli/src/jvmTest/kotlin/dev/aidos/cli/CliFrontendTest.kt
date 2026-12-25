@@ -1,8 +1,14 @@
 package dev.aidos.cli
 
 import dev.aidos.api.MockRuntimeClient
+import dev.aidos.api.CreateProjectRequest
 import dev.aidos.api.PendingCapabilityRequest
+import dev.aidos.api.ProjectCommands
+import dev.aidos.api.ProjectCloneProgress
+import dev.aidos.api.ProjectLocation
+import dev.aidos.api.ProjectResult
 import dev.aidos.api.RuntimeEvent
+import dev.aidos.api.RuntimeClient
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
@@ -32,6 +38,64 @@ class CliFrontendTest {
         val id = cli.createProject("my-project", "description")
         assertNotNull(id)
         assertTrue(id.isNotBlank())
+    }
+
+    @Test
+    fun `create project can request a URL clone`() = runTest {
+        val inner = MockRuntimeClient()
+        val requests = mutableListOf<CreateProjectRequest>()
+        val runtime = object : RuntimeClient by inner {
+            override val projects: ProjectCommands = object : ProjectCommands by inner.projects {
+                override suspend fun create(request: CreateProjectRequest): ProjectResult {
+                    requests += request
+                    return inner.projects.create(request)
+                }
+
+                override suspend fun create(
+                    request: CreateProjectRequest,
+                    onCloneProgress: (ProjectCloneProgress) -> Unit,
+                ): ProjectResult {
+                    requests += request
+                    return inner.projects.create(request, onCloneProgress)
+                }
+            }
+        }
+        val cli = AidosCli(runtime)
+
+        cli.createProject("aidos", cloneUrl = "https://git.example/jsilvanus/aidos.git")
+
+        assertEquals(
+            ProjectLocation.CloneOf("https://git.example/jsilvanus/aidos.git", "aidos"),
+            requests.single().location,
+        )
+        assertEquals("code", requests.single().projectType)
+        assertTrue(requests.single().initGit.not())
+    }
+
+    @Test
+    fun `clone command keeps the project name when type option is omitted`() = runTest {
+        val inner = MockRuntimeClient()
+        val requests = mutableListOf<CreateProjectRequest>()
+        val runtime = object : RuntimeClient by inner {
+            override val projects: ProjectCommands = object : ProjectCommands by inner.projects {
+                override suspend fun create(
+                    request: CreateProjectRequest,
+                    onCloneProgress: (ProjectCloneProgress) -> Unit,
+                ): ProjectResult {
+                    requests += request
+                    return inner.projects.create(request)
+                }
+            }
+        }
+
+        dispatch(
+            AidosCli(runtime),
+            "create-project",
+            listOf("aidos", "--clone-url", "https://git.example/aidos.git"),
+        )
+
+        assertEquals("aidos", requests.single().name)
+        assertTrue(requests.single().location is ProjectLocation.CloneOf)
     }
 
     @Test

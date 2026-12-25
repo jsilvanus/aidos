@@ -125,7 +125,11 @@ class SecretsWiringTest {
         val key = "sk-ant-api03-vault-held-key-0123456789"
         val v = vault(); v.store(ANTHROPIC_KEY_SECRET, SecretKind.API_KEY, key.toCharArray())
 
-        RuntimeCompositionRoot(anthropicApiKey = { null }, vault = v).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { null },
+            vault = v,
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = d, runId = runId, projectId = ProjectId(pid), sessionId = sid, deviceId = "dev-1",
             platformProfile = PlatformProfile.DESKTOP, networkAvailable = false, idGen = { nextId() }, nowIso = { nowIso },
         )

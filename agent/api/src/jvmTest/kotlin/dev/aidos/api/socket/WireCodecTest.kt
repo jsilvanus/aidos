@@ -8,6 +8,7 @@ import dev.aidos.api.GrantCapabilityRequest
 import dev.aidos.api.PendingCapabilityRequest
 import dev.aidos.api.ProjectLocation
 import dev.aidos.api.ProjectResult
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.ProjectSummary
 import dev.aidos.api.RunResult
 import dev.aidos.api.RuntimeEvent
@@ -122,6 +123,12 @@ class WireCodecTest {
     fun `EventFilter round-trips including sinceSequence`() {
         val filter = EventFilter(listOf("p1"), listOf("s1"), listOf(RuntimeEventType.RUN_STARTED), sinceSequence = 42L)
         assertEquals(filter, Wire.decodeEventFilter(Wire.encodeEventFilter(filter)))
+    }
+
+    @Test
+    fun `clone progress round-trips`() {
+        val progress = ProjectCloneProgress("Receiving objects", 7, 11)
+        assertEquals(progress, Wire.decodeProjectCloneProgress(Wire.encodeProjectCloneProgress(progress)))
     }
 
     @Test

@@ -9,7 +9,10 @@ import dev.aidos.api.DiffRange
 import dev.aidos.api.KnowledgeQuery
 import dev.aidos.api.MockRuntimeClient
 import dev.aidos.api.ProjectLocation
+import dev.aidos.api.ProjectCloneProgress
+import dev.aidos.api.ProjectCommands
 import dev.aidos.api.ProjectResult
+import dev.aidos.api.RuntimeClient
 import dev.aidos.api.SessionResult
 import dev.aidos.api.socket.SocketPaths
 import dev.aidos.cli.SocketRuntimeClient
@@ -89,6 +92,42 @@ class SocketRuntimeApiRoundTripTest {
             assertEquals("Socket intent", node.title)
             assertEquals(node.id, client.intents.getNodeStatus(projectId, node.id)?.node?.id)
             assertTrue(client.intents.listNodes(projectId).any { it.id == node.id })
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
+    fun `project creation streams clone progress over the socket`() = runBlocking {
+        val mock = MockRuntimeClient()
+        val runtime = object : RuntimeClient by mock {
+            override val projects: ProjectCommands = object : ProjectCommands by mock.projects {
+                override suspend fun create(
+                    request: CreateProjectRequest,
+                    onCloneProgress: (ProjectCloneProgress) -> Unit,
+                ): ProjectResult {
+                    onCloneProgress(ProjectCloneProgress("Receiving objects", 3, 10))
+                    return mock.projects.create(request)
+                }
+            }
+        }
+        val socketPath = tempDir.resolve("progress.sock")
+        val tokenPath = SocketPaths.defaultTokenPath(socketPath)
+        val server = RuntimeSocketServer(runtime, socketPath, tokenPath)
+        server.start()
+        try {
+            val progress = mutableListOf<ProjectCloneProgress>()
+            val result = SocketRuntimeClient(socketPath, tokenPath, interactive = true).projects.create(
+                CreateProjectRequest(
+                    "Clone",
+                    "",
+                    ProjectLocation.CloneOf("https://git.example/clone.git", "clone"),
+                ),
+                progress::add,
+            )
+
+            assertTrue(result is ProjectResult.Success)
+            assertEquals(listOf(ProjectCloneProgress("Receiving objects", 3, 10)), progress)
         } finally {
             server.stop()
         }

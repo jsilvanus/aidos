@@ -12,7 +12,7 @@ import java.net.URI
 import kotlinx.coroutines.runBlocking
 
 /** Issues the RFC-0031 MCP_SERVER capability row when a server is enabled in a project. */
-internal fun ensureMcpServerCapability(
+fun ensureMcpServerCapability(
     capabilityManager: SqliteCapabilityManager,
     projectId: ProjectId,
     serverId: String,

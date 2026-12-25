@@ -216,9 +216,9 @@ files:
   - agent/routing/src/commonMain/kotlin/dev/aidos/routing/DegradationLadder.kt
   - agent/routing/src/commonMain/kotlin/dev/aidos/routing/ModelAdmissionPolicy.kt
   - agent/routing/src/commonMain/kotlin/dev/aidos/routing/PolicyInferenceRouter.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/ResourceBudgetAndDegradation.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/ResourceBudgetAndDegradation.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
   - agent/androidapp/src/jvmMain/kotlin/dev/aidos/androidapp/degradation/SqliteDegradationEventStore.kt
   - agent/routing/src/jvmTest/kotlin/dev/aidos/routing/DegradationLadderTest.kt
   - agent/routing/src/jvmTest/kotlin/dev/aidos/routing/ModelAdmissionPolicyTest.kt

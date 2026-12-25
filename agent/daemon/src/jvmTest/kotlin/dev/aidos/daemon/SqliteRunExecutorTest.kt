@@ -140,7 +140,10 @@ class SqliteRunExecutorTest {
         // runs end-to-end without needing real network access in a test.
         val executor = SqliteRunExecutor(
             idGen = { nextId() }, nowIso = { nowIso },
-            compositionRoot = RuntimeCompositionRoot(anthropicApiKey = { null }),
+            compositionRoot = RuntimeCompositionRoot(
+                anthropicApiKey = { null },
+                platform = runtimeHostTestPlatform(),
+            ),
         )
         val result = executor.send(
             projectDriver = driver,

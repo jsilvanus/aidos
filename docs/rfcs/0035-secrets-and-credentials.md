@@ -329,8 +329,9 @@ files:
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/SecretsCli.kt
   - agent/cli/src/jvmTest/kotlin/dev/aidos/cli/SecretsCliTest.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SecretsWiring.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SecretsWiring.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/SecretsWiringTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/SecretScreeningResult.kt
@@ -338,7 +339,10 @@ files:
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/AgentLoopTaskRunnerTest.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/EventStoreReplayTest.kt
   - agent/git/src/jvmMain/kotlin/dev/aidos/git/GitTool.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/JGitProjectCloner.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/ValidatingHttpConnectionFactory.kt
   - agent/git/src/jvmTest/kotlin/dev/aidos/git/GitToolTest.kt
+  - agent/git/src/jvmTest/kotlin/dev/aidos/git/JGitProjectClonerTest.kt
   - agent/mcp-broker/src/jvmMain/kotlin/dev/aidos/mcp/McpServerActivator.kt
   - agent/mcp-broker/src/jvmMain/kotlin/dev/aidos/mcp/McpServerStore.kt
   - agent/mcp-broker/src/jvmTest/kotlin/dev/aidos/mcp/McpServerStoreTest.kt

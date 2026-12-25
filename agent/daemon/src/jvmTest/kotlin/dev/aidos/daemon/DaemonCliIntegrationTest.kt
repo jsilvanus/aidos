@@ -1,6 +1,10 @@
 package dev.aidos.daemon
 
 import dev.aidos.cli.AidosCli
+import dev.aidos.api.ProjectCloneAudit
+import dev.aidos.api.ProjectCloneResult
+import dev.aidos.api.ProjectCloner
+import dev.aidos.api.RealRuntimeClient
 import dev.aidos.storage.AidosStorage
 import dev.aidos.storage.DesktopPaths
 import kotlinx.coroutines.test.runTest
@@ -82,6 +86,52 @@ class DaemonCliIntegrationTest {
 
         // Session can now use voice input/output via daemon
         // Full implementation in Phase 4.5 socket transport
+    }
+
+    @Test
+    fun `daemon records clone egress after project persistence is created`() = runTest {
+        val runtimeClient = RuntimeClientFactory.createRuntimeClient(
+            home = tempHome.path,
+            installCrashHandler = false,
+        ) as RealRuntimeClient
+        runtimeClient.projectCloner = ProjectCloner { _, root, slug, _ ->
+            ProjectCloneResult.Success(
+                "$root/$slug",
+                ProjectCloneAudit(
+                    id = "clone-egress-1",
+                    capabilityId = "git:clone",
+                    destinationHost = "git.example",
+                    addressClass = "PUBLIC",
+                    requestBytes = 0,
+                    responseBytes = 25,
+                    payloadHash = "payload-hash",
+                    durationMs = 4,
+                    outcome = "SUCCESS",
+                    occurredAt = "2026-12-25T00:00:00Z",
+                ),
+            )
+        }
+        val cli = AidosCli(runtimeClient)
+
+        val projectId = cli.createProject(
+            "cloned-project",
+            cloneUrl = "https://git.example/repository.git",
+        )
+        val stateDbPath = DesktopPaths.stateDb("${tempHome.path}/.aidos/projects/cloned-project")
+        val db = AidosStorage.openProject(stateDbPath, "test") { "2026-12-25T00:00:00Z" }
+        var recordedProject: String? = null
+        db.driver.executeQuery(
+            null,
+            "SELECT project_id FROM egress_records WHERE id = 'clone-egress-1'",
+            mapper = { cursor ->
+                if (cursor.next().value) recordedProject = cursor.getString(0)
+                app.cash.sqldelight.db.QueryResult.Value(Unit)
+            },
+            parameters = 0,
+        )
+        db.driver.close()
+
+        assertEquals(projectId, recordedProject)
     }
 
     @Test

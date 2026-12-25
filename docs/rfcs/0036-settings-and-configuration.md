@@ -212,7 +212,7 @@ set many related `SECURITY` values coherently rather than one at a time.
 
 ```yaml
 files:
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SecretsWiring.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeCompositionRootTest.kt
   - agent/identity/src/commonMain/kotlin/dev/aidos/identity/ProjectRegistry.kt

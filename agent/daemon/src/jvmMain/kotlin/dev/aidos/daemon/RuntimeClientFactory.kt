@@ -122,6 +122,16 @@ object RuntimeClientFactory {
                 userDriver = userDb.driver,
                 vault = opened?.vault,
                 mcpSecretResolver = opened?.vault?.let { VaultMcpSecretResolver(it) } ?: RuntimeCompositionRoot.envMcpSecretResolver,
+                settingsDiagnostics = { errors ->
+                    errors.forEach { DaemonLog.err("aidos: settings ${it.errorClass} ${it.originPath ?: ""}: ${it.message}") }
+                },
+                runtimeDiagnostics = DaemonLog::err,
+                retention = RetentionMaintenance(onError = DaemonLog::err),
+                systemOneBaseUrl = { EngineDiscovery().baseUrl() },
+                systemOneBearerToken = { EngineDiscovery().token() },
+                systemOneHttpTransport = dev.aidos.amp.DefaultJavaHttpTransport(
+                    requestTimeoutSeconds = 5,
+                ),
                 platform = platform,
             )
             runExecutor = SqliteRunExecutor(
@@ -134,6 +144,27 @@ object RuntimeClientFactory {
             // park time is the one `approve-run`/`deny-run` actually resumes with.
             effectApprovalGateway = SqliteEffectApprovalGateway(compositionRoot, nowIso = nowIso)
             diffService = dev.aidos.git.JGitDiffService()
+            projectCloner = dev.aidos.git.JGitProjectCloner(
+                credentials = opened?.vault?.let { VaultGitCredentialSource(it) },
+            )
+            onProjectClone = { driver, projectId, audit ->
+                SqliteEgressRecorder(driver).persist(
+                    dev.aidos.http.EgressRecord(
+                        id = audit.id,
+                        projectId = projectId,
+                        capabilityId = audit.capabilityId,
+                        destinationHost = audit.destinationHost,
+                        resolvedAddressClass = dev.aidos.http.AddressClass.valueOf(audit.addressClass),
+                        method = "GIT_CLONE",
+                        requestBytes = audit.requestBytes,
+                        responseBytes = audit.responseBytes,
+                        payloadHash = audit.payloadHash,
+                        durationMs = audit.durationMs,
+                        outcome = dev.aidos.http.EgressOutcome.valueOf(audit.outcome),
+                        occurredAt = audit.occurredAt,
+                    ),
+                )
+            }
             projectLifecycle = object : ProjectLifecyclePort {
                 override suspend fun archiveProject(projectDriver: SqlDriver, projectId: String): Result<Unit> =
                     ProjectLifecycle(projectDriver, nowIso).archiveProject(ProjectId(projectId))

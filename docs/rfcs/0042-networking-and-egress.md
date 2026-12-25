@@ -306,11 +306,15 @@ Tor or proxy-chain support for users who need it, as an explicitly configured tr
 
 ```yaml
 files:
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/EgressProviderTransports.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEgressRecorder.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/EgressProviderTransports.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEgressRecorder.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/EgressProviderTransportsTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/SqliteEgressRecorderTest.kt
+  - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/DaemonCliIntegrationTest.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/JGitProjectCloner.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/ValidatingHttpConnectionFactory.kt
+  - agent/git/src/jvmTest/kotlin/dev/aidos/git/JGitProjectClonerTest.kt
   - agent/http/src/jvmMain/kotlin/dev/aidos/http/EgressClient.kt
   - agent/http/src/jvmMain/kotlin/dev/aidos/http/EgressSecurityPolicy.kt
   - agent/http/src/jvmMain/kotlin/dev/aidos/http/HttpTool.kt

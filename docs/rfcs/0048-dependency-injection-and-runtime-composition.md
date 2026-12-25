@@ -234,12 +234,17 @@ that cannot drift from the code.
 
 ```yaml
 files:
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/LifecycleScopes.kt
+  - agent/runtime-host/build.gradle.kts
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/PlatformAdapter.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/LifecycleScopes.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/PlatformAdapter.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/Batch6RfcTests.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/ModuleDependencyRuleTest.kt
+  - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeHostBoundaryTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeCompositionRootTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/TestRuntime.kt
 ```

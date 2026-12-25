@@ -268,9 +268,9 @@ files:
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/RemoteModelEgressTool.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/AgentLoopTaskRunnerTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/EgressProviderTransports.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEgressRecorder.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/EgressProviderTransports.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEgressRecorder.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/EgressProviderTransportsTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/SqliteEgressRecorderTest.kt
   - schema/project.sql
@@ -278,6 +278,7 @@ files:
   - engine/providers/src/main/kotlin/dev/aidos/providers/ProviderBackend.kt
   - agent/amp/src/commonMain/kotlin/dev/aidos/amp/AmpModels.kt
   - agent/amp/src/commonMain/kotlin/dev/aidos/amp/HttpTransport.kt
+  - agent/amp/src/jvmMain/kotlin/dev/aidos/amp/DefaultJavaHttpTransport.kt
   - agent/amp/src/jvmTest/kotlin/dev/aidos/amp/AmpAgentRunnerTest.kt
   - engine/androidapp/src/androidMain/kotlin/fi/italeino/aidos/engine/ui/ProviderDetailScreen.kt
   - engine/enginehost/src/jvmTest/kotlin/fi/italeino/aidos/engine/http/EngineHttpServerTest.kt

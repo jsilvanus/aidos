@@ -183,7 +183,26 @@ class RuntimeSocketServer(
                 }
 
                 val response = try {
-                    buildJsonObject { put("id", id); put("ok", true); put("result", dispatch(method, params)) }
+                    val result = if (
+                        method == Methods.PROJECTS_CREATE &&
+                        params["reportCloneProgress"]?.jsonPrimitive?.booleanOrNull == true
+                    ) {
+                        Wire.encodeProjectResult(
+                            client.projects.create(Wire.decodeCreateProjectRequest(params)) { progress ->
+                                writeLine(
+                                    output,
+                                    buildJsonObject {
+                                        put("id", id)
+                                        put("type", "cloneProgress")
+                                        put("progress", Wire.encodeProjectCloneProgress(progress))
+                                    },
+                                )
+                            },
+                        )
+                    } else {
+                        dispatch(method, params)
+                    }
+                    buildJsonObject { put("id", id); put("ok", true); put("result", result) }
                 } catch (e: UnsupportedOperationException) {
                     errorResponse(id, "runtime.not_wired", e.message ?: method)
                 } catch (e: Exception) {

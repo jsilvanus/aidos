@@ -176,7 +176,7 @@ files:
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/SchedulerMatcher.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/SessionSubscriptionStore.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/TopicMatcher.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/SchedulerTest.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/SchedulerMatcherTest.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/Batch4RfcComplianceTest.kt

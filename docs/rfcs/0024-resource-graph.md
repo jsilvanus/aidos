@@ -444,7 +444,7 @@ files:
   - agent/prompt/src/commonMain/kotlin/dev/aidos/prompt/PrivacyFilter.kt
   - agent/prompt/src/commonMain/kotlin/dev/aidos/prompt/PromptAssembler.kt
   - agent/prompt/src/jvmTest/kotlin/dev/aidos/prompt/PrivacyAndProvenanceRfc0025Test.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/retention/src/jvmMain/kotlin/dev/aidos/retention/BlobStore.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/LargeOutputStore.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/content/SqliteContentNodeStoreTest.kt

@@ -9,6 +9,7 @@ import dev.aidos.api.ParkedEffectRequest
 import dev.aidos.api.ParkedEgressRequest
 import dev.aidos.api.PendingCapabilityRequest
 import dev.aidos.api.ProjectLocation
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.ProjectResult
 import dev.aidos.api.ProjectSummary
 import dev.aidos.api.RunOptions
@@ -113,6 +114,18 @@ object Wire {
         createdAt = Instant.parse(json["createdAt"]!!.jsonPrimitive.content),
         lastActiveAt = Instant.parse(json["lastActiveAt"]!!.jsonPrimitive.content),
         sessionCount = json["sessionCount"]!!.jsonPrimitive.int,
+    )
+
+    fun encodeProjectCloneProgress(progress: ProjectCloneProgress): JsonObject = buildJsonObject {
+        put("task", progress.task)
+        put("completed", progress.completed)
+        put("total", progress.total)
+    }
+
+    fun decodeProjectCloneProgress(json: JsonObject): ProjectCloneProgress = ProjectCloneProgress(
+        task = json["task"]!!.jsonPrimitive.content,
+        completed = json["completed"]!!.jsonPrimitive.int,
+        total = json["total"]!!.jsonPrimitive.int,
     )
 
     fun encodeProjectResult(result: ProjectResult): JsonObject = when (result) {

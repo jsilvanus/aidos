@@ -482,7 +482,7 @@ Write validation:
 files:
   - agent/capability/src/jvmMain/kotlin/dev/aidos/capability/SqliteDirHandle.kt
   - agent/capability/src/jvmTest/kotlin/dev/aidos/capability/SqliteDirHandleTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/filesystem/src/jvmMain/kotlin/dev/aidos/filesystem/FilesystemTool.kt
   - agent/filesystem/src/jvmTest/kotlin/dev/aidos/filesystem/FilesystemToolTest.kt
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Capabilities.kt

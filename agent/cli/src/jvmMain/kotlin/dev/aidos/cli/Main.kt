@@ -26,7 +26,7 @@ import kotlin.system.exitProcess
  * aidos-cli [--socket-path PATH] <command> [args...]
  *
  * Commands:
- *   create-project <name> [description]
+ *   create-project <name> [description] [--clone-url <https-url>]
  *   list-projects
  *   archive-project <projectId>
  *   delete-project <projectId> --confirm
@@ -169,13 +169,35 @@ internal suspend fun dispatch(
 ) {
     when (command) {
         "create-project" -> {
-            requireArgs(args, 1, "create-project <name> [description] [--type <type>]")
+            requireArgs(args, 1, "create-project <name> [description] [--type <type>] [--clone-url <https-url>]")
             val typeIdx = args.indexOf("--type")
             val projectType = if (typeIdx >= 0) args.getOrNull(typeIdx + 1) ?: fail("--type requires a value") else "generic"
-            val positional = args.filterIndexed { idx, _ -> idx != typeIdx && idx != typeIdx + 1 }
+            val cloneIdx = args.indexOf("--clone-url")
+            val cloneUrl = if (cloneIdx >= 0) args.getOrNull(cloneIdx + 1) ?: fail("--clone-url requires a value") else null
+            val optionIndices = buildSet {
+                if (typeIdx >= 0) {
+                    add(typeIdx)
+                    add(typeIdx + 1)
+                }
+                if (cloneIdx >= 0) {
+                    add(cloneIdx)
+                    add(cloneIdx + 1)
+                }
+            }
+            val positional = args.filterIndexed { idx, _ -> idx !in optionIndices }
             val name = positional.getOrNull(0) ?: fail("create-project requires a name")
             val desc = positional.getOrElse(1) { "" }
-            println(cli.createProject(name, desc, projectType))
+            println(
+                cli.createProject(name, desc, projectType, cloneUrl) { progress ->
+                    System.err.println(
+                        if (progress.total > 0) {
+                            "clone: ${progress.task} ${progress.completed}/${progress.total}"
+                        } else {
+                            "clone: ${progress.task}"
+                        },
+                    )
+                },
+            )
         }
         "list-projects" -> cli.listProjects().forEach(::println)
         "archive-project" -> {
@@ -273,7 +295,7 @@ internal fun helpText(): String =
         aidos-cli [--socket-path PATH] <command> [args...]
 
         Commands:
-          create-project <name> [description]
+          create-project <name> [description] [--clone-url <https-url>]
           list-projects
           instructions <status|adopt|revoke> <project-root>   (RFC-0016, local)
           archive-project <projectId>

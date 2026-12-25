@@ -249,7 +249,7 @@ files:
   - agent/capability/src/jvmMain/kotlin/dev/aidos/capability/SqliteCapabilityManager.kt
   - agent/capability/src/jvmMain/kotlin/dev/aidos/capability/TaintAttenuation.kt
   - agent/capability/src/jvmTest/kotlin/dev/aidos/capability/CapabilityTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/McpToolBrokerIntegrationTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeCompositionRootTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
@@ -286,7 +286,7 @@ files:
   - kernel/src/commonTest/kotlin/dev/aidos/kernel/ContractTest.kt
   - schema/project.sql
   - schema/user.sql
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
   - agent/amp/src/jvmTest/kotlin/dev/aidos/amp/AmpAgentRunnerTest.kt
   - agent/androidapp/src/commonMain/kotlin/dev/aidos/androidapp/ui/projects/ProjectsUiState.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/approval/ApprovalPresenterTest.kt
@@ -312,7 +312,7 @@ post_mvp:
     title: "injection-pattern detection"
     status: partial
     files:
-      - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
+      - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
     done_when: "A model-based injection screener (Gate A latch) is wired; there is no pattern-based detection."
   - id: "0027.4"
     title: "RFC-0127 Guardian escalation"

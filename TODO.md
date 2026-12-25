@@ -83,7 +83,12 @@ Sizes: S is a few hours of agent work, M about a day, L several days and worth s
 
 ## Track A: an agent that really runs on Android
 
-### [ ] A1. Clone a repository into a project (M)
+### [x] A1. Clone a repository into a project (M)
+
+Implemented on `copilot/a1-clone-project`: atomic, cancellable JGit cloning with HTTPS-only production
+validation, destination pinning, vault credentials, egress audit, daemon/UI/CLI wiring, and socket
+progress. Seven isolated JVM clone tests pass with compiler warnings as errors. The full Agent Gradle
+run could not start in this environment because `dl.google.com` was not resolvable for AGP 8.5.2.
 
 **Why.** Without it nobody can get a repository onto the phone.
 **Read.** RFC-0010, RFC-0032, RFC-0042, RFC-0035, RFC-0053.
@@ -104,6 +109,12 @@ cancel leaves nothing behind, a bad URL scheme is refused, a private address is 
 test configuration, and no credential reaches the config file or the error message.
 
 ### [ ] A2. Move the runtime composition out of the daemon (L)
+
+Implementation on PR #213: added `agent/runtime-host`, moved the composition/executor and runtime
+wiring helpers there, split `PlatformAdapter`/vault helpers from daemon-host code, and injected
+desktop HTTP transport. The module has a forbidden-API guard and is consumed by
+`androidapp.androidMain`; full Gradle verification is delegated to PR CI because Google Maven is
+unresolvable in the local environment.
 
 **Why.** `RuntimeCompositionRoot`, `SqliteRunExecutor` and `SqliteEffectApprovalGateway` are the agent
 runtime, but they live in `agent/daemon` next to the socket server, so no other host can use them.

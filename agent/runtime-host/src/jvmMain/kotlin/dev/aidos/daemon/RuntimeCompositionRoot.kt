@@ -5,6 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 import dev.aidos.broker.AuditLog
 import dev.aidos.broker.ToolBroker
 import dev.aidos.amp.OpenAiHttpModelAdapter
+import dev.aidos.amp.HttpTransport
 import dev.aidos.mcp.LazyMcpTool
 import dev.aidos.mcp.McpClientFactory
 import dev.aidos.mcp.McpLifecycleManager
@@ -14,6 +15,7 @@ import dev.aidos.mcp.McpServerActivator
 import dev.aidos.mcp.McpServerLoadOutcome
 import dev.aidos.mcp.McpServerRegistry
 import dev.aidos.mcp.McpServerStore
+import dev.aidos.mcp.core.McpTransport
 import dev.aidos.capability.SqliteCapabilityManager
 import dev.aidos.executor.AgentLoopTaskRunner
 import dev.aidos.executor.CapabilityApprovalResolution
@@ -82,7 +84,7 @@ import dev.aidos.vault.Redactor
 import dev.aidos.vault.SecretContentPolicy
 import dev.aidos.vault.SecretRequest
 import dev.aidos.vault.SecretScreening
-import dev.aidos.vault.SqliteSecretsVault
+import dev.aidos.vault.SecretsVault
 import dev.aidos.http.DefaultEgressClient
 import dev.aidos.http.EgressClient
 import java.io.File
@@ -92,6 +94,11 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+
+fun supportsShell(profile: PlatformProfile): Boolean = profile != PlatformProfile.MOBILE
+
+fun supportsMcpTransport(profile: PlatformProfile, transport: McpTransport): Boolean =
+    profile != PlatformProfile.MOBILE || transport !is McpTransport.Stdio
 
 /**
  * The runtime composition root PIPELINE.md has been flagging as missing since the
@@ -147,16 +154,15 @@ class RuntimeCompositionRoot(
      * Run's redactor, the Anthropic key is read from the entry [ANTHROPIC_KEY_SECRET] first
      * ([anthropicApiKey] is the fallback), and every resolution is audited per project.
      */
-    private val vault: SqliteSecretsVault? = null,
+    private val vault: SecretsVault? = null,
     private val mcpClientFactory: McpClientFactory = McpClientFactory.Default,
     val mcpLifecycleManager: McpLifecycleManager = McpLifecycleManager(),
     /**
      * RFC-0036: where `aidos.toml` problems go (scope violations, invalid values, unknown keys,
      * each with file and line). The default prints them; a UI host replaces it to show the user.
      */
-    private val settingsDiagnostics: (List<SettingError>) -> Unit = { errors ->
-        errors.forEach { DaemonLog.err("aidos: settings ${it.errorClass} ${it.originPath ?: ""}: ${it.message}") }
-    },
+    private val settingsDiagnostics: (List<SettingError>) -> Unit = {},
+    private val runtimeDiagnostics: (String) -> Unit = {},
     /** RFC-0056: background compaction and storage-pressure maintenance after each driven Run. */
     internal val retention: RetentionMaintenance = RetentionMaintenance(),
     /** RFC-0127 Gate A: optional override for inbound prompt-injection screening. */
@@ -164,13 +170,15 @@ class RuntimeCompositionRoot(
     /** RFC-0127 Gate B: optional override for the blind Guardian approval verifier. */
     private val guardianVerifier: GuardianApprovalVerifier? = null,
     /** RFC-0127 Gate A: Engine base URL used to construct [SystemOneTaintInputScreener] when [taintInputScreener] is null. */
-    private val systemOneBaseUrl: () -> String? = { EngineDiscovery().baseUrl() },
+    private val systemOneBaseUrl: () -> String? = { null },
     /** Optional bearer token provider for [SystemOneTaintInputScreener]. */
-    private val systemOneBearerToken: () -> String? = { EngineDiscovery().token() },
+    private val systemOneBearerToken: () -> String? = { null },
+    /** Host-provided HTTP transport for Engine System One calls. */
+    private val systemOneHttpTransport: HttpTransport? = null,
     /** RFC-0020: optional [ModelRuntime] (e.g. GlobalModelRuntime) for local model lifecycle & routing. */
     private val modelRuntime: ModelRuntime? = null,
     /** RFC-0048 / RFC-0049: platform adapter supplying profile, dirs, and execution window. */
-    val platform: PlatformAdapter = DesktopPlatformAdapter(),
+    val platform: PlatformAdapter,
     /** RFC-0045: live degradation-ladder monitor & `degradation_events` recorder. */
     val degradationMonitor: DaemonDegradationMonitor = DaemonDegradationMonitor(userDriver = userDriver),
     /**
@@ -244,7 +252,7 @@ class RuntimeCompositionRoot(
         expireTaskStateIfTerminal(projectDriver, runId, nowIso())
         // RFC-0037 MVP: collect local, aggregated observability metrics after each driven Run.
         runCatching { MetricsCollector(projectDriver).collect(projectId.value) }
-            .onFailure { DaemonLog.err("aidos: metrics collection failed: ${it.message}") }
+            .onFailure { runtimeDiagnostics("aidos: metrics collection failed: ${it.message}") }
         // RFC-0056: compaction runs after the Run, on a background dispatcher; it never fails a Run.
         if (!degradationMonitor.shouldPauseBackgroundMaintenance(projectDriver, projectId.value)) {
             runCatching { retention.schedule(projectDriver, projectId.value, rootPath, userDriver, idGen, nowIso) }
@@ -596,7 +604,7 @@ class RuntimeCompositionRoot(
         }))
         // RFC-0033: shell exists only where the platform has one. On MOBILE it is never registered, so the
         // model is never told it exists. Using it still needs an explicit Shell capability grant.
-        if (platformProfile != PlatformProfile.MOBILE) {
+        if (supportsShell(platformProfile)) {
             broker.register(
                 ShellTool(
                     File(rootPath),
@@ -652,6 +660,9 @@ class RuntimeCompositionRoot(
             )
             for (outcome in serverStore.loadAll(platformProfile)) {
                 if (outcome is McpServerLoadOutcome.Loaded && platformProfile in outcome.load.profiles) {
+                    if (!supportsMcpTransport(platformProfile, outcome.load.registration.transport)) {
+                        continue
+                    }
                     val serverId = outcome.load.registration.serverId
                     val adoptedSpecs = adoptionStore.adoptedCatalog(projectId.value, serverId)
                     if (adoptedSpecs.isNotEmpty()) {
@@ -749,13 +760,14 @@ class RuntimeCompositionRoot(
             nowIso = nowIso,
         )
         val resolvedScreener: TaintInputScreener? = taintInputScreener
-            ?: systemOneBaseUrl()
+            ?: systemOneHttpTransport?.let { transport -> systemOneBaseUrl()
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { url ->
                     SystemOneTaintInputScreener(
                         baseUrl = url,
                         bearerToken = systemOneBearerToken,
+                        transport = transport,
                         modelIdProvider = {
                             resolveGuardianDecisionModel(
                                 userDriver = userDriver,
@@ -767,6 +779,7 @@ class RuntimeCompositionRoot(
                         },
                     )
                 }
+            }
         val resolvedGuardianVerifier: GuardianApprovalVerifier = guardianVerifier
             ?: LlmGuardianApprovalVerifier(
                 router = router,
@@ -1015,7 +1028,7 @@ class RuntimeCompositionRoot(
          * no [userDriver] is supplied. `internal` so tests can verify the resolution without
          * driving a full Run.
          */
-        internal fun resolveEgressPolicy(
+        fun resolveEgressPolicy(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
         ): EgressPolicy =
@@ -1055,7 +1068,7 @@ class RuntimeCompositionRoot(
          * RFC-0127: resolves `Settings.trustTaintApprovalPolicy` across Run -> Project -> User
          * -> Default (`MANUAL`) per PREFERENCE scoping.
          */
-        internal fun resolveTaintApprovalPolicy(
+        fun resolveTaintApprovalPolicy(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
             projectDriver: SqlDriver? = null,
@@ -1073,7 +1086,7 @@ class RuntimeCompositionRoot(
         /**
          * Resolves `Settings.trustGuardianDecisionModel` across Run -> Project -> User -> Default.
          */
-        internal fun resolveGuardianDecisionModel(
+        fun resolveGuardianDecisionModel(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
             projectDriver: SqlDriver? = null,
@@ -1092,7 +1105,7 @@ class RuntimeCompositionRoot(
          * Resolves `Settings.trustGuardianLlmModel` across Run -> Project -> User, returning null
          * when configured as empty (automatic routing).
          */
-        internal fun resolveGuardianLlmModel(
+        fun resolveGuardianLlmModel(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
             projectDriver: SqlDriver? = null,
@@ -1111,7 +1124,7 @@ class RuntimeCompositionRoot(
          * Resolves `Settings.routingModelLocality` across Run -> Project -> User -> Default,
          * mapping it to [EnforcedLocality].
          */
-        internal fun resolveModelLocality(
+        fun resolveModelLocality(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
             projectDriver: SqlDriver? = null,
@@ -1140,7 +1153,7 @@ class RuntimeCompositionRoot(
          * written explicitly for this Run) wins, followed by `model.default_llm` across Run ->
          * Project -> User.
          */
-        internal fun resolveRunModelId(
+        fun resolveRunModelId(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
             projectDriver: SqlDriver? = null,
@@ -1185,7 +1198,7 @@ class RuntimeCompositionRoot(
          * project's `aidos.toml` can add to but never shrink; only the user may narrow it.
          * `internal` so tests can verify the resolution without driving a full Run.
          */
-        internal fun resolveUntrustedPaths(
+        fun resolveUntrustedPaths(
             userDriver: SqlDriver?,
             project: ProjectSettingsSnapshot? = null,
         ): List<String> {
@@ -1207,6 +1220,6 @@ class RuntimeCompositionRoot(
          * what "ASK" actually promises (see this class's own doc comment). `internal` so tests
          * can verify the mapping directly.
          */
-        internal fun allowRemoteFor(egressPolicy: EgressPolicy): Boolean = egressPolicy == EgressPolicy.ALLOW
+        fun allowRemoteFor(egressPolicy: EgressPolicy): Boolean = egressPolicy == EgressPolicy.ALLOW
     }
 }

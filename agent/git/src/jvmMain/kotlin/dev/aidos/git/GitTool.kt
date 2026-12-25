@@ -61,8 +61,9 @@ class GitCredential(val username: String, val secret: CharArray)
 
 /**
  * RFC-0035 "Git remotes receive it through a credential provider at connection time": resolves
- * the credential for a remote URL, or null when none is configured (the push then goes out
- * unauthenticated and the remote decides). Implemented over the vault by the daemon.
+ * the credential for a remote URL, or null when none is configured (the Git operation then goes
+ * out unauthenticated and the remote decides). Implemented over the vault by the daemon and also
+ * consumed by project cloning.
  */
 fun interface GitCredentialSource {
     fun credentialFor(remoteUrl: String): GitCredential?
@@ -70,7 +71,7 @@ fun interface GitCredentialSource {
 
 class GitTool(
     private val repoDir: File,
-    /** RFC-0035: where push credentials come from; never from the repository's own config. */
+    /** RFC-0035: where fetch/push credentials come from; never from repository config. */
     private val credentials: GitCredentialSource? = null,
     /**
      * Called after a successful `git:commit`, with an event shaped exactly like RFC-0004's own

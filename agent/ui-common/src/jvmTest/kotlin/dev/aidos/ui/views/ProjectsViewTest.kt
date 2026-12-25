@@ -4,6 +4,7 @@ import dev.aidos.api.CreateProjectRequest
 import dev.aidos.api.ProjectCommands
 import dev.aidos.api.ProjectDetail
 import dev.aidos.api.ProjectLocation
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.ProjectResult
 import dev.aidos.api.ProjectSummary
 import dev.aidos.ui.frontdoors.projects.NewProjectDraft
@@ -21,7 +22,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private class FakeProjectCommands(
+private open class FakeProjectCommands(
     var projects: List<ProjectSummary> = emptyList(),
     var createResult: ProjectResult? = null,
 ) : ProjectCommands {
@@ -29,7 +30,12 @@ private class FakeProjectCommands(
 
     override suspend fun create(request: CreateProjectRequest): ProjectResult {
         createRequests += request
-        return createResult ?: ProjectResult.Success(summary("new-id", request.name, "/root/${(request.location as ProjectLocation.RuntimeManaged).slug}"))
+        val path = when (val location = request.location) {
+            is ProjectLocation.RuntimeManaged -> "/root/${location.slug}"
+            is ProjectLocation.CloneOf -> "/root/${location.slug}"
+            is ProjectLocation.LocalPath -> location.path
+        }
+        return createResult ?: ProjectResult.Success(summary("new-id", request.name, path))
     }
 
     override suspend fun open(projectId: String): ProjectResult = error("not used")
@@ -144,5 +150,40 @@ class ProjectsViewTest {
         assertNull(state.createdProjectId)
         assertFalse(state.creating)
         assertFalse(commands.createRequests.single().initGit)
+    }
+
+    @Test
+    fun `clone from URL creates a clone location and surfaces progress`() = runTest {
+        val commands = object : FakeProjectCommands() {
+            override suspend fun create(
+                request: CreateProjectRequest,
+                onCloneProgress: (ProjectCloneProgress) -> Unit,
+            ): ProjectResult {
+                onCloneProgress(ProjectCloneProgress("Receiving objects", 4, 10))
+                return super.create(request)
+            }
+        }
+        val presenter = ProjectHubPresenter(commands, backgroundScope, Dispatchers.Unconfined)
+        presenter.send(ProjectHubIntent.OpenNewProject)
+        presenter.send(
+            ProjectHubIntent.EditNewProject(
+                NewProjectDraft(
+                    name = "Aidos Clone",
+                    description = "from git",
+                    type = "code",
+                    cloneUrl = "https://git.example/jsilvanus/aidos.git",
+                ),
+            ),
+        )
+        presenter.send(ProjectHubIntent.SubmitNewProject)
+
+        val request = commands.createRequests.single()
+        assertEquals(
+            ProjectLocation.CloneOf("https://git.example/jsilvanus/aidos.git", "aidos-clone"),
+            request.location,
+        )
+        assertFalse(request.initGit)
+        assertNull(presenter.state.value.cloneProgress)
+        assertEquals("new-id", presenter.state.value.createdProjectId)
     }
 }

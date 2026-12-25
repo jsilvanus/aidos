@@ -61,7 +61,9 @@ items below say which claims are still unverified rather than leaving it to the 
 ## What is next
 
 Ordered by what blocks the product, not by milestone number. **First: [`TODO.md`](TODO.md) Track A.**
-G3 and G4 cannot pass on any phone before it lands, whatever the sections below say about hardware.
+A1 clone-from-URL is complete on `copilot/a1-clone-project`; A2 and A3 are now the independent
+Wave 1 runtime-host and Engine-model blockers. G3 and G4 cannot pass on any phone before Track A
+lands, whatever the sections below say about hardware.
 
 ### 1. Correctness and security gaps that are open today
 

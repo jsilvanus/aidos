@@ -544,12 +544,12 @@ files:
   - agent/capability/src/jvmMain/kotlin/dev/aidos/capability/SqliteDirHandle.kt
   - agent/capability/src/jvmTest/kotlin/dev/aidos/capability/CapabilityTest.kt
   - agent/capability/src/jvmTest/kotlin/dev/aidos/capability/CapabilityTestNewFeatures.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/CapabilityResolutionEndToEndTest.kt
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Capabilities.kt
   - kernel/src/commonTest/kotlin/dev/aidos/kernel/ContractTest.kt
   - schema/project.sql
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/CapabilityResolver.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/CapabilityResolver.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/CapabilityResolverTest.kt
 ```
 

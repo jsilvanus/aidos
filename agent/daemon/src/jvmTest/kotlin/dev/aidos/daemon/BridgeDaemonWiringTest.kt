@@ -101,7 +101,10 @@ class BridgeDaemonWiringTest {
         return Env(driver, pid, sid, runId, taskId)
     }
 
-    private fun root() = RuntimeCompositionRoot(anthropicApiKey = { null })
+    private fun root() = RuntimeCompositionRoot(
+        anthropicApiKey = { null },
+        platform = runtimeHostTestPlatform(),
+    )
 
     @Test
     fun `driving a project registers it with the bridge, and a personal project is air-gapped`(): Unit = runBlocking {

@@ -436,7 +436,7 @@ files:
   - agent/knowledge/src/jvmMain/kotlin/dev/aidos/knowledge/IndexingJob.kt
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Knowledge.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/knowledge/src/jvmTest/kotlin/dev/aidos/knowledge/ProjectKnowledgeServiceTest.kt
   - agent/knowledge/src/jvmTest/kotlin/dev/aidos/knowledge/KnowledgeIndexTest.kt
   - agent/knowledge/src/jvmTest/kotlin/dev/aidos/knowledge/KnowledgeServiceIntegrationTest.kt

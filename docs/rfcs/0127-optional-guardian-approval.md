@@ -282,7 +282,7 @@ private data class StoredToolResult(
 files:
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/GuardianApproval.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/GuardianApprovalEndToEndTest.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/ModelRoutingAndGuardianPresenterTest.kt
 ```

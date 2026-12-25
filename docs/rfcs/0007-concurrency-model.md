@@ -343,7 +343,7 @@ Performance monitoring per dispatcher to detect scheduling starvation.
 ```yaml
 files:
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/ConcurrencyModel.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/LifecycleScopes.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/LifecycleScopes.kt
   - agent/lock/src/jvmMain/kotlin/dev/aidos/lock/ProjectLock.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/ConcurrencyModelTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/Batch6RfcTests.kt

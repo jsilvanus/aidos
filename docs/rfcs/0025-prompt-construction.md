@@ -471,8 +471,8 @@ files:
   - agent/prompt/src/jvmTest/kotlin/dev/aidos/prompt/PrivacyAndProvenanceRfc0025Test.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/ProvenanceAndErrorTaxonomyTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/GuardianApproval.kt
 ```
 
@@ -495,7 +495,7 @@ post_mvp:
     title: "adversarial input scanning beyond secret redaction"
     status: partial
     files:
-      - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
+      - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SystemOneTaintInputScreener.kt
       - agent/executor/src/commonMain/kotlin/dev/aidos/executor/GuardianApproval.kt
     done_when: "Untrusted tool text is screened for instruction injection by a model call (Gate A); prompts are not pattern-scanned."
   - id: "0025.5"

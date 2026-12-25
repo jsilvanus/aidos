@@ -318,20 +318,23 @@ adopted on all profiles or none.
 ```yaml
 files:
   - agent/git/src/jvmMain/kotlin/dev/aidos/git/GitTool.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/JGitProjectCloner.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/ValidatingHttpConnectionFactory.kt
   - agent/git/src/jvmMain/kotlin/dev/aidos/git/Reconciliation.kt
   - agent/git/src/jvmTest/kotlin/dev/aidos/git/GitToolTest.kt
+  - agent/git/src/jvmTest/kotlin/dev/aidos/git/JGitProjectClonerTest.kt
   - agent/git/src/jvmTest/kotlin/dev/aidos/git/ReconciliationTest.kt
   - agent/worker/src/jvmMain/kotlin/dev/aidos/worker/TreelessWorker.kt
   - agent/worker/src/jvmTest/kotlin/dev/aidos/worker/TreelessWorkerTest.kt
   - agent/intent/src/commonMain/kotlin/dev/aidos/intent/IntentProposalEngine.kt
   - agent/intent/src/commonMain/kotlin/dev/aidos/intent/IntentSnapshotCodec.kt
   - agent/intent/src/jvmTest/kotlin/dev/aidos/intent/IntentProposalEngineTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/GitRunReconciler.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/GitRunReconciler.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/GitRunReconcilerTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/Batch2RfcIntegrationTest.kt
   - schema/project.sql
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/GitWorkerCommitter.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/GitWorkerCommitter.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/RunReconciler.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/WorkerCommitter.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/RunReconcilerGateTest.kt

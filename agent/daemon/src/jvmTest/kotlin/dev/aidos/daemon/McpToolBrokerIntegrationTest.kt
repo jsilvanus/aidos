@@ -127,6 +127,7 @@ class McpToolBrokerIntegrationTest {
             userDriver = userDriver,
             mcpSecretResolver = { Result.failure(Exception()) },
             mcpClientFactory = clientFactory,
+            platform = runtimeHostTestPlatform(),
         )
 
         // Grant capability to session for SHELL_EXEC (stdio classification)

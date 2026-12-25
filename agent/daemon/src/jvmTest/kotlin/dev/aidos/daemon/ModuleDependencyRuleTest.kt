@@ -23,6 +23,13 @@ class ModuleDependencyRuleTest {
         "worker",
     )
 
+    @Test
+    fun `runtime host is registered as a composition module`() {
+        val agentDir = locateAgentDir()
+        assertTrue(File(agentDir, "runtime-host/build.gradle.kts").isFile)
+        assertTrue(File(agentDir, "daemon/build.gradle.kts").readText().contains("""project(":runtime-host")"""))
+    }
+
     private fun locateAgentDir(): File {
         var dir: File? = File(System.getProperty("user.dir")).canonicalFile
         while (dir != null) {

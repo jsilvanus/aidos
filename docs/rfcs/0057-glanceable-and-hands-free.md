@@ -513,8 +513,8 @@ files:
   - agent/voice/src/commonMain/kotlin/dev/aidos/voice/SpokenSummaryGenerator.kt
   - agent/voice/src/commonMain/kotlin/dev/aidos/voice/VoiceApprovalHandler.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/SqliteExecutor.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/runsummary/RunSummaryComputerTest.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/voice/HybridSttRouterTest.kt
   - agent/androidapp/src/jvmTest/kotlin/dev/aidos/androidapp/voice/GlanceVoicePresenterTest.kt
