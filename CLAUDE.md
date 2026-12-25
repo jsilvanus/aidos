@@ -125,6 +125,7 @@ Aidos uses RFCs to drive implementation. This means:
 ├── ARCHITECTURE.md        # Map to RFCs
 ├── CLAUDE.md              # This file
 ├── PIPELINE.md            # The roadmap: what's open and what's next (source of truth)
+├── TODO.md                # Work orders for coding agents, one pull request each
 ├── lessons.md             # What this project learned the hard way — read before committing
 ├── LICENSE                # EUPL-1.2
 ├── docs/
