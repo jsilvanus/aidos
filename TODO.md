@@ -110,6 +110,12 @@ test configuration, and no credential reaches the config file or the error messa
 
 ### [ ] A2. Move the runtime composition out of the daemon (L)
 
+Implementation on PR #213: added `agent/runtime-host`, moved the composition/executor and runtime
+wiring helpers there, split `PlatformAdapter`/vault helpers from daemon-host code, and injected
+desktop HTTP transport. The module has a forbidden-API guard and is consumed by
+`androidapp.androidMain`; full Gradle verification is delegated to PR CI because Google Maven is
+unresolvable in the local environment.
+
 **Why.** `RuntimeCompositionRoot`, `SqliteRunExecutor` and `SqliteEffectApprovalGateway` are the agent
 runtime, but they live in `agent/daemon` next to the socket server, so no other host can use them.
 **Read.** RFC-0048, RFC-0049, RFC-0050, decision D49.

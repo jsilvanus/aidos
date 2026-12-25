@@ -183,7 +183,7 @@ files:
   - agent/shell/src/jvmTest/kotlin/dev/aidos/shell/ShellToolTest.kt
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Capabilities.kt
   - agent/capability/src/jvmMain/kotlin/dev/aidos/capability/SqliteCapabilityManager.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/ShellToolIntegrationTest.kt
   - agent/api/src/commonMain/kotlin/dev/aidos/api/RealRuntimeClient.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt

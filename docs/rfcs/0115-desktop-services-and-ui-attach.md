@@ -169,7 +169,7 @@ files:
   - agent/api/src/jvmTest/kotlin/dev/aidos/api/socket/OwnerOnlyFilesTest.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeSocketServer.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/EngineDiscovery.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/EngineDiscoveryTest.kt
   - engine/desktopapp/src/main/kotlin/fi/italeino/aidos/engine/desktop/AgentRuntimeAttach.kt
   - engine/desktopapp/src/test/kotlin/fi/italeino/aidos/engine/desktop/AgentRuntimeAttachTest.kt

@@ -472,8 +472,8 @@ files:
   - agent/broker/src/jvmTest/kotlin/dev/aidos/broker/AuditTest.kt
   - agent/broker/src/jvmTest/kotlin/dev/aidos/broker/EffectBrokerM11Test.kt
   - agent/broker/src/jvmTest/kotlin/dev/aidos/broker/JsonSchemaValidatorTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/McpToolBrokerIntegrationTest.kt
   - agent/http/src/jvmMain/kotlin/dev/aidos/http/HttpTool.kt
   - agent/http/src/jvmTest/kotlin/dev/aidos/http/HttpToolTest.kt

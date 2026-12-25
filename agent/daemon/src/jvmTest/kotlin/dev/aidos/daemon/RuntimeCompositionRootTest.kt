@@ -121,7 +121,10 @@ class RuntimeCompositionRootTest {
         seedProjectAndSession(driver, pid, sid)
         val runId = createRun(driver, pid, sid)
 
-        RuntimeCompositionRoot(anthropicApiKey = { null }).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { null },
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = driver, runId = runId, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
             idGen = { nextId() }, nowIso = { nowIso },
@@ -141,7 +144,10 @@ class RuntimeCompositionRootTest {
         // can't happen for a real send()/wake() call (the Run's own projectId always has a row,
         // by the same foreign-key constraint that makes seeding one required above), but D3 says
         // the honest response to an inconsistency like this is "do nothing", not a crash mid-send.
-        RuntimeCompositionRoot(anthropicApiKey = { null }).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { null },
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = driver, runId = runId, projectId = ProjectId("no-such-project"), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
             idGen = { nextId() }, nowIso = { nowIso },
@@ -228,7 +234,11 @@ class RuntimeCompositionRootTest {
 
         // A key IS configured here -- before the M23 fix this alone made allowRemote true
         // regardless of the user's own NEVER setting (the exact gap the audit's Part 3 flagged).
-        RuntimeCompositionRoot(anthropicApiKey = { "fake-key".toCharArray() }, userDriver = userDriver).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { "fake-key".toCharArray() },
+            userDriver = userDriver,
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = driver, runId = runId, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
             idGen = { nextId() }, nowIso = { nowIso },
@@ -250,7 +260,11 @@ class RuntimeCompositionRootTest {
         // Nothing written to userDriver -- resolves to the declared default, ASK. Before the M23
         // fix, a configured key alone was sufficient for automatic remote routing even under this
         // default, silently bypassing what "ASK requires explicit approval per Run" promises.
-        RuntimeCompositionRoot(anthropicApiKey = { "fake-key".toCharArray() }, userDriver = userDriver).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { "fake-key".toCharArray() },
+            userDriver = userDriver,
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = driver, runId = runId, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
             idGen = { nextId() }, nowIso = { nowIso },
@@ -279,6 +293,7 @@ class RuntimeCompositionRootTest {
             anthropicApiKey = { "fake-key".toCharArray() },
             userDriver = userDriver,
             settingsDiagnostics = { diagnostics += it },
+            platform = runtimeHostTestPlatform(),
         ).drive(
             projectDriver = driver, runId = runId, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = false,
@@ -308,7 +323,10 @@ class RuntimeCompositionRootTest {
         seedProjectAndSession(driver, pid, sid)
         val runId = createRun(driver, pid, sid)
 
-        RuntimeCompositionRoot(anthropicApiKey = { null }).drive(
+        RuntimeCompositionRoot(
+            anthropicApiKey = { null },
+            platform = runtimeHostTestPlatform(),
+        ).drive(
             projectDriver = driver,
             runId = runId,
             projectId = ProjectId(pid),
@@ -485,7 +503,7 @@ class RuntimeCompositionRootTest {
             val screener = SystemOneTaintInputScreener(
                 baseUrl = baseUrl,
                 bearerToken = { "secret-token" },
-                timeoutMillis = 2_000L,
+                transport = dev.aidos.amp.DefaultJavaHttpTransport(),
             )
 
             // 1. Score >= 0.80 latches instructionSuspected = true and sends exact DecisionWire shape
@@ -533,7 +551,7 @@ class RuntimeCompositionRootTest {
         val closedPort = ServerSocket(0).use { it.localPort }
         val unreachableScreener = SystemOneTaintInputScreener(
             baseUrl = "http://127.0.0.1:$closedPort",
-            timeoutMillis = 500L,
+            transport = dev.aidos.amp.DefaultJavaHttpTransport(),
         )
         assertFalse(unreachableScreener.screen("fs:read", "Endpoint unreachable.").instructionSuspected)
     }
@@ -643,6 +661,7 @@ class RuntimeCompositionRootTest {
             userDriver = userDriver,
             settingsDiagnostics = { diagnostics += it },
             guardianVerifier = verifier,
+            platform = runtimeHostTestPlatform(),
         ).drive(
             projectDriver = driver, runId = run1, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = true,
@@ -674,6 +693,7 @@ class RuntimeCompositionRootTest {
                     return GuardianVerdict(GuardianDecision.ALIGNED, "ok")
                 }
             },
+            platform = runtimeHostTestPlatform(),
         ).drive(
             projectDriver = driver, runId = run2, projectId = ProjectId(pid), sessionId = sid,
             deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = true,
@@ -710,10 +730,12 @@ class RuntimeCompositionRootTest {
             RuntimeCompositionRoot(
                 userDriver = userDriver,
                 systemOneBaseUrl = { baseUrl },
+                systemOneHttpTransport = dev.aidos.amp.DefaultJavaHttpTransport(),
                 guardianVerifier = object : GuardianApprovalVerifier {
                     override suspend fun verify(request: GuardianApprovalRequest) =
                         GuardianVerdict(GuardianDecision.UNRELATED, "park for test")
                 },
+                platform = runtimeHostTestPlatform(),
             ).drive(
                 projectDriver = driver, runId = runId, projectId = ProjectId(pid), sessionId = sid,
                 deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = true,
@@ -751,12 +773,14 @@ class RuntimeCompositionRootTest {
             RuntimeCompositionRoot(
                 userDriver = userDriver,
                 systemOneBaseUrl = { baseUrl },
+                systemOneHttpTransport = dev.aidos.amp.DefaultJavaHttpTransport(),
                 guardianVerifier = object : GuardianApprovalVerifier {
                     override suspend fun verify(request: GuardianApprovalRequest): GuardianVerdict {
                         guardianCalls1++
                         return GuardianVerdict(GuardianDecision.ALIGNED, "ok")
                     }
                 },
+                platform = runtimeHostTestPlatform(),
             ).drive(
                 projectDriver = driver1, runId = runId1, projectId = ProjectId(pid1), sessionId = sid1,
                 deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = true,
@@ -778,12 +802,14 @@ class RuntimeCompositionRootTest {
             RuntimeCompositionRoot(
                 userDriver = userDriver,
                 systemOneBaseUrl = { baseUrl },
+                systemOneHttpTransport = dev.aidos.amp.DefaultJavaHttpTransport(),
                 guardianVerifier = object : GuardianApprovalVerifier {
                     override suspend fun verify(request: GuardianApprovalRequest): GuardianVerdict {
                         guardianCalls2++
                         return GuardianVerdict(GuardianDecision.UNRELATED, "Push not requested by user", "g-test")
                     }
                 },
+                platform = runtimeHostTestPlatform(),
             ).drive(
                 projectDriver = driver2, runId = runId2, projectId = ProjectId(pid2), sessionId = sid2,
                 deviceId = "dev-1", platformProfile = PlatformProfile.DESKTOP, networkAvailable = true,
@@ -939,7 +965,10 @@ class RuntimeCompositionRootTest {
             override suspend fun delete(modelId: String) = Unit
         }
 
-        val composition = RuntimeCompositionRoot(modelRuntime = runtime)
+        val composition = RuntimeCompositionRoot(
+            modelRuntime = runtime,
+            platform = runtimeHostTestPlatform(),
+        )
         composition.drive(
             projectDriver = driver,
             runId = runId,

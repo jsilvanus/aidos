@@ -332,10 +332,12 @@ files:
   - agent/api/src/jvmMain/kotlin/dev/aidos/api/socket/Wire.kt
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/SocketRuntimeClient.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/PlatformAdapter.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/PlatformAdapter.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeSocketServer.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/Batch6RfcTests.kt
+  - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeHostBoundaryTest.kt
   - agent/prompt/src/commonMain/kotlin/dev/aidos/prompt/PromptAssembler.kt
   - agent/settings/src/commonMain/kotlin/dev/aidos/settings/ProjectRequirements.kt
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Platform.kt

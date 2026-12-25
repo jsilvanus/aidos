@@ -518,7 +518,7 @@ files:
   - agent/broker/src/commonMain/kotlin/dev/aidos/broker/AuditLog.kt
   - agent/broker/src/commonMain/kotlin/dev/aidos/broker/AuditVerifier.kt
   - agent/broker/src/commonMain/kotlin/dev/aidos/broker/ToolBroker.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/broker/src/jvmTest/kotlin/dev/aidos/broker/AuditTest.kt
   - agent/broker/src/jvmTest/kotlin/dev/aidos/broker/AuditIntegrityTest.kt
   - schema/project.sql

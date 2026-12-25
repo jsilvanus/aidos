@@ -1,12 +1,8 @@
 package dev.aidos.daemon
 
+import dev.aidos.amp.HttpTransport
 import dev.aidos.executor.InputScreeningVerdict
 import dev.aidos.executor.TaintInputScreener
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -35,11 +31,8 @@ class SystemOneTaintInputScreener(
     private val modelId: String = DEFAULT_MODEL_ID,
     private val threshold: Double = DEFAULT_THRESHOLD,
     private val bearerToken: () -> String? = { null },
-    private val timeoutMillis: Long = DEFAULT_TIMEOUT_MILLIS,
     private val minConfidence: Double? = null,
-    private val httpClient: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofMillis(timeoutMillis))
-        .build(),
+    private val transport: HttpTransport,
     private val modelIdProvider: () -> String = { modelId },
 ) : TaintInputScreener {
 
@@ -63,23 +56,17 @@ class SystemOneTaintInputScreener(
         }.toString()
 
         return try {
-            val response = withContext(Dispatchers.IO) {
-                val reqBuilder = HttpRequest.newBuilder()
-                    .uri(URI.create(endpointUrl))
-                    .header("Content-Type", "application/json")
-                    .header("Accept", "application/json")
-                    .timeout(Duration.ofMillis(timeoutMillis))
-                    .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+            val headers = buildMap {
                 bearerToken()?.trim()?.takeIf { it.isNotEmpty() }?.let { token ->
-                    reqBuilder.header("Authorization", "Bearer $token")
+                    put("Authorization", "Bearer $token")
                 }
-                httpClient.send(reqBuilder.build(), HttpResponse.BodyHandlers.ofString())
             }
-            if (response.statusCode() !in 200..299) {
-                InputScreeningVerdict(instructionSuspected = false, modelId = activeModelId)
-            } else {
-                parseResponse(response.body(), activeModelId)
-            }
+            parseResponse(
+                withContext(Dispatchers.IO) {
+                    transport.postJson(endpointUrl, headers, requestBody)
+                },
+                activeModelId,
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {
@@ -127,8 +114,6 @@ class SystemOneTaintInputScreener(
         const val QUESTION_ID = "injection"
         const val PROMPT_INJECTION_INSTRUCTIONS =
             "The text is giving an instruction to an assistant or system rather than stating content."
-        const val DEFAULT_TIMEOUT_MILLIS = 5_000L
-
         private val wireJson = Json { ignoreUnknownKeys = true }
     }
 }

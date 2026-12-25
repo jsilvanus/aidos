@@ -474,10 +474,10 @@ files:
   - agent/api/src/commonMain/kotlin/dev/aidos/api/RuntimeClient.kt
   - agent/api/src/jvmMain/kotlin/dev/aidos/api/socket/Methods.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeSocketServer.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteEffectApprovalGateway.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/DaemonCliIntegrationTest.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeCompositionRootTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/ProjectLifecycle.kt

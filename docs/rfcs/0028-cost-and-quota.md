@@ -236,7 +236,7 @@ files:
   - kernel/src/commonMain/kotlin/dev/aidos/kernel/Budget.kt
   - agent/agentloop/src/commonMain/kotlin/dev/aidos/agentloop/AgentLoop.kt
   - agent/agentloop/src/jvmTest/kotlin/dev/aidos/agentloop/AgentLoopTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/EventStore.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/Scheduler.kt

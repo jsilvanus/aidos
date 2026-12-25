@@ -269,7 +269,7 @@ waiting for them to notice.
 ```yaml
 files:
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/CrashHandler.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/MetricsCollector.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/MetricsCollector.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/StructuredLogger.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/DiagnoseCommand.kt

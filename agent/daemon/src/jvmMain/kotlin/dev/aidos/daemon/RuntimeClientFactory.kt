@@ -122,6 +122,16 @@ object RuntimeClientFactory {
                 userDriver = userDb.driver,
                 vault = opened?.vault,
                 mcpSecretResolver = opened?.vault?.let { VaultMcpSecretResolver(it) } ?: RuntimeCompositionRoot.envMcpSecretResolver,
+                settingsDiagnostics = { errors ->
+                    errors.forEach { DaemonLog.err("aidos: settings ${it.errorClass} ${it.originPath ?: ""}: ${it.message}") }
+                },
+                runtimeDiagnostics = DaemonLog::err,
+                retention = RetentionMaintenance(onError = DaemonLog::err),
+                systemOneBaseUrl = { EngineDiscovery().baseUrl() },
+                systemOneBearerToken = { EngineDiscovery().token() },
+                systemOneHttpTransport = dev.aidos.amp.DefaultJavaHttpTransport(
+                    requestTimeoutSeconds = 5,
+                ),
                 platform = platform,
             )
             runExecutor = SqliteRunExecutor(

@@ -615,7 +615,7 @@ files:
   - engine/modelruntime/src/commonMain/kotlin/dev/aidos/modelruntime/GlobalModelRuntime.kt
   - engine/modelruntime/src/jvmMain/kotlin/dev/aidos/modelruntime/GlobalModelRuntimeFactory.kt
   - engine/modelruntime/src/jvmTest/kotlin/dev/aidos/modelruntime/GlobalModelRuntimeTest.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RuntimeCompositionRootTest.kt
   - agent/voice/src/commonMain/kotlin/dev/aidos/voice/SpokenSummaryGenerator.kt
   - agent/voice/src/commonMain/kotlin/dev/aidos/voice/VoiceApprovalHandler.kt

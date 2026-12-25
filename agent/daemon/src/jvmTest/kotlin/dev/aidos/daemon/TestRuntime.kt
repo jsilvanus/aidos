@@ -49,3 +49,10 @@ class TestComposition(
 /** Constructs a test [RuntimeCompositionRoot] with substituted leaves and a real kernel (RFC-0048). */
 fun testRuntime(configure: TestComposition.() -> Unit = {}): RuntimeCompositionRoot =
     TestComposition().apply(configure).build()
+
+fun runtimeHostTestPlatform(
+    profile: PlatformProfile = PlatformProfile.DESKTOP,
+): PlatformAdapter = DesktopPlatformAdapter(
+    home = Files.createTempDirectory("runtime-host-platform").toString(),
+    profile = profile,
+)

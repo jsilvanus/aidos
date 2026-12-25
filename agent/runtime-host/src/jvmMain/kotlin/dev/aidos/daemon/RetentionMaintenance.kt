@@ -35,6 +35,7 @@ class RetentionMaintenance(
     private val clockMs: () -> Long = System::currentTimeMillis,
     private val freeBytesOf: (String) -> (() -> Long) = StoragePressureMonitor::freeBytesOf,
     private val onReport: (projectId: String, MaintenanceReport) -> Unit = { _, _ -> },
+    private val onError: (String) -> Unit = {},
 ) {
     private val lastStart = ConcurrentHashMap<String, Long>()
     private val active = ConcurrentHashMap<String, Job>()
@@ -59,7 +60,7 @@ class RetentionMaintenance(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                DaemonLog.err("aidos: retention pass for project $projectId failed: ${e.message}")
+                onError("aidos: retention pass for project $projectId failed: ${e.message}")
             }
         }
         active[projectId] = job

@@ -329,8 +329,9 @@ files:
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/SecretsCli.kt
   - agent/cli/src/jvmTest/kotlin/dev/aidos/cli/SecretsCliTest.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SecretsWiring.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SecretsWiring.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/SecretsWiringTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/SecretScreeningResult.kt

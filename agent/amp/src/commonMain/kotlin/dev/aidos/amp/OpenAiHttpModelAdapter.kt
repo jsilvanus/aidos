@@ -34,7 +34,7 @@ class OpenAiHttpModelAdapter(
     override val modelId: String = "llama3",
     val apiKey: String = "",
     override val contextWindow: Int = 4096,
-    private val transport: HttpTransport = DefaultJavaHttpTransport(),
+    private val transport: HttpTransport,
 ) : ModelAdapter {
 
     override val providerId: String = "openai-http"

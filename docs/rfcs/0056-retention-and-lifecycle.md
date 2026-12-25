@@ -277,9 +277,9 @@ principle ("skeletons are permanent; flesh is reclaimable") or any never-delete 
 
 ```yaml
 files:
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RetentionMaintenance.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
-  - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RetentionMaintenance.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeCompositionRoot.kt
+  - agent/runtime-host/src/jvmMain/kotlin/dev/aidos/daemon/SqliteRunExecutor.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/RetentionWiringTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/AgentLoopTaskRunner.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/LargeOutputStore.kt
