@@ -8,6 +8,9 @@ This file looks forward only. What the project has already learned — the traps
 assumptions, the rules that came out of real mistakes — lives in [`lessons.md`](lessons.md).
 **Read it before your first commit.** It is short, and most of it was expensive.
 
+The next stretch of this roadmap, cut into single-pull-request tasks for coding agents, is in
+[`TODO.md`](TODO.md).
+
 The narrative history this file used to carry (dated status entries, the 2026-08-09 codebase
 review, the six-part 2026-08-10 readiness audit, and the accumulated "notes for the next link") was
 removed on 2026-08-19 once its durable content had been lifted into `lessons.md` and its open items
@@ -33,7 +36,7 @@ milestone either serves it or is cuttable.
 | **1 · Execution kernel** | durable execution, no AI and no tools | **G1** | ✅ complete |
 | **2 · First vertical slice** | the agent loop and its authority boundary, CLI only | **G2** | ✅ M9–M19 built |
 | **3 · Offline proof** | prove the thesis on real hardware, before any UI | **G3** | ⛔ blocked on hardware |
-| **4 · Android application** | the app | **G4** | platform-neutral logic built; blocked on hardware |
+| **4 · Android application** | the app | **G4** | platform-neutral logic built; **agent runtime not wired on Android** (TODO.md Track A), then hardware |
 
 Gates are carried by a milestone: **G1 at M8**, **G2 at M19**, **G3 at M26**, **G4 at M35**.
 
@@ -46,7 +49,9 @@ M18 MCP (as a deferral, not a deletion; cut stdio before HTTP) → M34 F-Droid �
 **Never cut** M8 (crash recovery), M17 (injection suite), or M26 (the measurement).
 
 **A ✅ above means the platform-neutral logic each milestone specified was built and tested.** It
-does not mean the phone app works end to end; nothing in Phases 3–4 has run on a device. The open
+does not mean the phone app works end to end; nothing in Phases 3–4 has run on a device, and as of
+2026-12-25 the Android app cannot run an agent at all: it has no run executor, clone, diff service or
+knowledge index. The open
 items below say which claims are still unverified rather than leaving it to the checkmarks.
 
 **Ecosystem Component Ownership:** Multiplatform messaging and collaborative Generative UI components (Login, Contacts directory, 4-party Conversation Mesh, Dual-View toggle, Progressive Disclosure approval cards, and the `GenerativeUiRegistry`) are **strictly owned by `agentic-messenger` (`:amp-ui`)**. Aidos Desktop & Android consume these atomic/molecular components as direct dependencies for spatial canvas nodes, chat panes, and execution timelines rather than reimplementing them. Audio voice capture UI remains owned by `dictator`.
@@ -55,7 +60,8 @@ items below say which claims are still unverified rather than leaving it to the 
 
 ## What is next
 
-Ordered by what blocks the product, not by milestone number.
+Ordered by what blocks the product, not by milestone number. **First: [`TODO.md`](TODO.md) Track A.**
+G3 and G4 cannot pass on any phone before it lands, whatever the sections below say about hardware.
 
 ### 1. Correctness and security gaps that are open today
 
@@ -482,6 +488,7 @@ The loop, once per milestone:
 | Document | What it is | Authority |
 |---|---|---|
 | **`PIPELINE.md`** | this file — the roadmap and what is open | the working state |
+| [`TODO.md`](TODO.md) | work orders for coding agents, one pull request each | follows this file |
 | [`lessons.md`](lessons.md) | what we learned the hard way | read before your first commit |
 | [`docs/mvp-roadmap.md`](docs/mvp-roadmap.md) | 38 milestones with RFCs and done-when conditions | the work breakdown |
 | [`docs/decisions.md`](docs/decisions.md) | settled decisions — *why* the architecture is this | **settled**; cite `D<n>` |
