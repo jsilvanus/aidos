@@ -48,6 +48,10 @@ interface RuntimeClient {
 
 interface ProjectCommands {
     suspend fun create(request: CreateProjectRequest): ProjectResult
+    suspend fun create(
+        request: CreateProjectRequest,
+        onCloneProgress: (ProjectCloneProgress) -> Unit,
+    ): ProjectResult = create(request)
     suspend fun open(projectId: String): ProjectResult
     suspend fun close(projectId: String)
     suspend fun list(): List<ProjectSummary>
@@ -63,6 +67,59 @@ data class CreateProjectRequest(
     val templateId: String? = null,
     val projectType: String = "generic",
 )
+
+data class ProjectCloneProgress(
+    val task: String,
+    val completed: Int,
+    val total: Int,
+) {
+    val fraction: Float?
+        get() = total.takeIf { it > 0 }?.let { completed.coerceIn(0, it).toFloat() / it }
+}
+
+data class ProjectCloneAudit(
+    val id: String,
+    val capabilityId: String,
+    val destinationHost: String,
+    val addressClass: String,
+    val requestBytes: Long,
+    val responseBytes: Long,
+    val payloadHash: String,
+    val durationMs: Long,
+    val outcome: String,
+    val occurredAt: String,
+)
+
+sealed interface ProjectCloneResult {
+    data class Success(
+        val projectPath: String,
+        val audit: ProjectCloneAudit,
+    ) : ProjectCloneResult
+
+    data class Error(
+        val code: String,
+        val message: String,
+    ) : ProjectCloneResult
+}
+
+/** Host-owned implementation of the network and filesystem parts of [ProjectLocation.CloneOf]. */
+fun interface ProjectCloner {
+    suspend fun clone(
+        remoteUrl: String,
+        managedRoot: String,
+        slug: String,
+        onProgress: (ProjectCloneProgress) -> Unit,
+    ): ProjectCloneResult
+
+    suspend fun clone(
+        remoteUrl: String,
+        managedRoot: String,
+        slug: String,
+    ): ProjectCloneResult = clone(remoteUrl, managedRoot, slug) {}
+
+    suspend fun discard(projectPath: String) = Unit
+    suspend fun accept(projectPath: String) = Unit
+}
 
 /** Where a project lives — resolved by the runtime, not dictated by the client (RFC-0052). */
 sealed interface ProjectLocation {

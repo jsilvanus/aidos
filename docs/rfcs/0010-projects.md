@@ -558,14 +558,23 @@ files:
   - agent/api/src/commonMain/kotlin/dev/aidos/api/ProjectLifecyclePort.kt
   - agent/api/src/commonMain/kotlin/dev/aidos/api/RealRuntimeClient.kt
   - agent/api/src/commonMain/kotlin/dev/aidos/api/RuntimeClient.kt
+  - agent/api/src/jvmMain/kotlin/dev/aidos/api/socket/Wire.kt
   - agent/api/src/jvmMain/kotlin/dev/aidos/api/socket/Methods.kt
   - agent/api/src/jvmTest/kotlin/dev/aidos/api/RealRuntimeClientPersistenceTest.kt
+  - agent/api/src/jvmTest/kotlin/dev/aidos/api/RealRuntimeClientCloneTest.kt
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/AidosCli.kt
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/Main.kt
   - agent/cli/src/jvmMain/kotlin/dev/aidos/cli/SocketRuntimeClient.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeClientFactory.kt
   - agent/daemon/src/jvmMain/kotlin/dev/aidos/daemon/RuntimeSocketServer.kt
   - agent/daemon/src/jvmTest/kotlin/dev/aidos/daemon/DaemonCliIntegrationTest.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/JGitProjectCloner.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/ValidatingHttpConnectionFactory.kt
+  - agent/git/src/jvmTest/kotlin/dev/aidos/git/JGitProjectClonerTest.kt
+  - agent/ui-common/src/commonMain/kotlin/dev/aidos/ui/frontdoors/projects/ProjectHubPresenter.kt
+  - agent/ui-common/src/commonMain/kotlin/dev/aidos/ui/frontdoors/projects/ProjectHubScreen.kt
+  - agent/ui-common/src/jvmTest/kotlin/dev/aidos/ui/views/ProjectsViewTest.kt
+  - agent/api/src/jvmTest/kotlin/dev/aidos/api/socket/WireCodecTest.kt
   - agent/executor/src/commonMain/kotlin/dev/aidos/executor/ProjectLifecycle.kt
   - agent/executor/src/jvmTest/kotlin/dev/aidos/executor/BudgetAndProjectTest.kt
   - agent/identity/src/commonMain/kotlin/dev/aidos/identity/ProjectRegistry.kt

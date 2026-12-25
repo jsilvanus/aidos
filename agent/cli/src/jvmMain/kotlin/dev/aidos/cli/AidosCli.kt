@@ -6,6 +6,7 @@ import dev.aidos.api.CreateSessionRequest
 import dev.aidos.api.EventFilter
 import dev.aidos.api.GrantCapabilityRequest
 import dev.aidos.api.ProjectLocation
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.ProjectResult
 import dev.aidos.api.RuntimeClient
 import dev.aidos.api.RunResult
@@ -31,9 +32,25 @@ class AidosCli(private val client: RuntimeClient) {
 
     // ── Project commands ───────────────────────────────────────────────────────
 
-    suspend fun createProject(name: String, description: String = "", projectType: String = "generic"): String {
+    suspend fun createProject(
+        name: String,
+        description: String = "",
+        projectType: String = "generic",
+        cloneUrl: String? = null,
+        onCloneProgress: (ProjectCloneProgress) -> Unit = {},
+    ): String {
+        val location = cloneUrl?.takeIf { it.isNotBlank() }?.let {
+            ProjectLocation.CloneOf(it, name)
+        } ?: ProjectLocation.RuntimeManaged(name)
         val result = client.projects.create(
-            CreateProjectRequest(name, description, ProjectLocation.RuntimeManaged(name), projectType = projectType)
+            CreateProjectRequest(
+                name,
+                description,
+                location,
+                initGit = cloneUrl.isNullOrBlank(),
+                projectType = if (cloneUrl != null && projectType == "generic") "code" else projectType,
+            ),
+            onCloneProgress,
         )
         return when (result) {
             is ProjectResult.Success -> result.project.id

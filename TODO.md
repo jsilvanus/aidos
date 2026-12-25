@@ -83,7 +83,12 @@ Sizes: S is a few hours of agent work, M about a day, L several days and worth s
 
 ## Track A: an agent that really runs on Android
 
-### [ ] A1. Clone a repository into a project (M)
+### [x] A1. Clone a repository into a project (M)
+
+Implemented on `copilot/a1-clone-project`: atomic, cancellable JGit cloning with HTTPS-only production
+validation, destination pinning, vault credentials, egress audit, daemon/UI/CLI wiring, and socket
+progress. Seven isolated JVM clone tests pass with compiler warnings as errors. The full Agent Gradle
+run could not start in this environment because `dl.google.com` was not resolvable for AGP 8.5.2.
 
 **Why.** Without it nobody can get a repository onto the phone.
 **Read.** RFC-0010, RFC-0032, RFC-0042, RFC-0035, RFC-0053.

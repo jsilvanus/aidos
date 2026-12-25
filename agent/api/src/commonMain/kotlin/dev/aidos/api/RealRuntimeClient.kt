@@ -154,6 +154,12 @@ class RealRuntimeClient : RuntimeClient {
     /** Optional structured Git diff/commit service (RFC-0052). */
     var diffService: DiffService? = null
 
+    /** Optional secure clone implementation for [ProjectLocation.CloneOf]. */
+    var projectCloner: ProjectCloner? = null
+
+    /** Persists the clone's egress evidence after its project database exists. */
+    var onProjectClone: ((driver: SqlDriver, projectId: String, audit: ProjectCloneAudit) -> Unit)? = null
+
     /** Optional hook run after a project is created (e.g. RFC-0054 `.gitignore` entry for `.aidos/`). */
     var onProjectCreate: ((projectPath: String) -> Unit)? = null
 
@@ -599,6 +605,45 @@ class RealRuntimeClient : RuntimeClient {
         }
     }
 
+    private fun isSafeManagedSlug(slug: String): Boolean =
+        slug.isNotBlank() &&
+            slug.length <= 128 &&
+            slug.none { it == '/' || it == '\\' || it == ':' } &&
+            slug != "." &&
+            slug != ".."
+
+    private suspend fun cleanupFailedClone(
+        projectId: String,
+        projectPath: String,
+        locker: ProjectLocker?,
+        cloner: ProjectCloner,
+        failure: Throwable,
+    ) {
+        _projects.remove(projectId)
+        _projectPaths.remove(projectId)
+        stopEventBridge(projectId)
+        try {
+            _openProjectDrivers.remove(projectId)?.close()
+        } catch (cleanup: Throwable) {
+            failure.addSuppressed(cleanup)
+        }
+        try {
+            projectRegistry()?.unregister(ProjectId(projectId))
+        } catch (cleanup: Throwable) {
+            failure.addSuppressed(cleanup)
+        }
+        try {
+            locker?.release(projectId)
+        } catch (cleanup: Throwable) {
+            failure.addSuppressed(cleanup)
+        }
+        try {
+            cloner.discard(projectPath)
+        } catch (cleanup: Throwable) {
+            failure.addSuppressed(cleanup)
+        }
+    }
+
     // ── Id generation ──────────────────────────────────────────────────────────
 
     // Process-local ids only; never for rows in a project database (they would collide after a restart).
@@ -640,60 +685,120 @@ class RealRuntimeClient : RuntimeClient {
 
     override val projects: ProjectCommands = object : ProjectCommands {
         override suspend fun create(request: CreateProjectRequest): ProjectResult {
+            return create(request) {}
+        }
+
+        override suspend fun create(
+            request: CreateProjectRequest,
+            onCloneProgress: (ProjectCloneProgress) -> Unit,
+        ): ProjectResult {
             val id = projectIdGen.next()
             val now = Clock.System.now()
             val nowIso = now.toString()
-            val projectPath = resolveProjectPath(request.location)
+            val location = request.location
+            var cloneAudit: ProjectCloneAudit? = null
+            var clonePath: String? = null
+            var cloner: ProjectCloner? = null
+            if (location is ProjectLocation.CloneOf) {
+                if (!isSafeManagedSlug(location.slug)) {
+                    return ProjectResult.Error("project.invalid_slug", "Project clone destination is invalid")
+                }
+                val managedRoot = runtimeManagedProjectsRoot
+                    ?: return ProjectResult.Error(
+                        "project.clone_unavailable",
+                        "The runtime has no managed project storage",
+                    )
+                val activeCloner = projectCloner
+                    ?: return ProjectResult.Error(
+                        "project.clone_unavailable",
+                        "Repository cloning is not available on this runtime",
+                    )
+                cloner = activeCloner
+                when (val result = activeCloner.clone(location.remoteUrl, managedRoot, location.slug, onCloneProgress)) {
+                    is ProjectCloneResult.Success -> {
+                        clonePath = result.projectPath
+                        cloneAudit = result.audit
+                    }
+                    is ProjectCloneResult.Error -> return ProjectResult.Error(result.code, result.message)
+                }
+            }
+            val projectPath = clonePath ?: resolveProjectPath(location)
 
             val locker = projectLocker
             var lockBreak: ProjectLockOutcome.AcquiredAfterBreakingStale? = null
-            if (locker != null) {
-                when (val outcome = locker.tryAcquire(id, projectPath, instanceId)) {
-                    is ProjectLockOutcome.HeldByOther -> return lockedByOtherError(outcome)
-                    is ProjectLockOutcome.AcquiredAfterBreakingStale -> lockBreak = outcome
-                    ProjectLockOutcome.Acquired -> Unit
+            try {
+                if (locker != null) {
+                    when (val outcome = locker.tryAcquire(id, projectPath, instanceId)) {
+                        is ProjectLockOutcome.HeldByOther -> {
+                            try {
+                                cloner?.discard(projectPath)
+                            } catch (_: Throwable) {
+                                return ProjectResult.Error(
+                                    "project.clone_cleanup_failed",
+                                    "The clone could not be removed after a lock conflict",
+                                )
+                            }
+                            return lockedByOtherError(outcome)
+                        }
+                        is ProjectLockOutcome.AcquiredAfterBreakingStale -> lockBreak = outcome
+                        ProjectLockOutcome.Acquired -> Unit
+                    }
                 }
+            } catch (failure: Throwable) {
+                if (cloner != null) {
+                    cleanupFailedClone(id, projectPath, locker, cloner, failure)
+                }
+                throw failure
             }
 
-            val resolvedType = ProjectType.fromValue(request.projectType)
-            val driver = ensureProjectDriverOpen(id, projectPath)
-            if (driver != null) {
-                driver.execute(
-                    identifier = null,
-                    sql = "INSERT INTO projects " +
-                        "(id, name, description, root_path, project_type, state, created_at, updated_at, state_updated_at) " +
-                        "VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, ?)",
-                    parameters = 8,
-                ) {
-                    bindString(0, id)
-                    bindString(1, request.name)
-                    bindString(2, request.description)
-                    bindString(3, projectPath)
-                    bindString(4, resolvedType.value)
-                    bindString(5, nowIso)
-                    bindString(6, nowIso)
-                    bindString(7, nowIso)
+            try {
+                val resolvedType = ProjectType.fromValue(request.projectType)
+                val driver = ensureProjectDriverOpen(id, projectPath)
+                if (driver != null) {
+                    driver.execute(
+                        identifier = null,
+                        sql = "INSERT INTO projects " +
+                            "(id, name, description, root_path, project_type, state, created_at, updated_at, state_updated_at) " +
+                            "VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, ?)",
+                        parameters = 8,
+                    ) {
+                        bindString(0, id)
+                        bindString(1, request.name)
+                        bindString(2, request.description)
+                        bindString(3, projectPath)
+                        bindString(4, resolvedType.value)
+                        bindString(5, nowIso)
+                        bindString(6, nowIso)
+                        bindString(7, nowIso)
+                    }
+                    lockBreak?.let { recordLockBreak(driver, id, it, nowIso) }
+                    projectRegistry()?.register(ProjectId(id), projectPath, nowIso = nowIso)
+                    userDriver?.let { uDriver ->
+                        applyTypeDefaults(resolvedType, id, SettingsWriter(uDriver, driver), nowIso)
+                    }
+                    cloneAudit?.let { onProjectClone?.invoke(driver, id, it) }
                 }
-                lockBreak?.let { recordLockBreak(driver, id, it, nowIso) }
-                projectRegistry()?.register(ProjectId(id), projectPath, nowIso = nowIso)
-                userDriver?.let { uDriver ->
-                    applyTypeDefaults(resolvedType, id, SettingsWriter(uDriver, driver), nowIso)
-                }
-            }
-            onProjectCreate?.invoke(projectPath)
+                onProjectCreate?.invoke(projectPath)
 
-            val summary = ProjectSummary(
-                id = id, name = request.name, description = request.description,
-                projectPath = projectPath,
-                createdAt = now, lastActiveAt = now, sessionCount = 0,
-            )
-            _projects[id] = summary
-            _projectPaths[id] = projectPath
-            emit(RuntimeEvent.SessionCreated(
-                eventId = nextId(), timestamp = now, projectId = id, sessionId = id,
-                name = request.name, role = SessionRole.DRIVER,
-            ))
-            return ProjectResult.Success(summary)
+                val summary = ProjectSummary(
+                    id = id, name = request.name, description = request.description,
+                    projectPath = projectPath,
+                    createdAt = now, lastActiveAt = now, sessionCount = 0,
+                )
+                _projects[id] = summary
+                _projectPaths[id] = projectPath
+                emit(RuntimeEvent.SessionCreated(
+                    eventId = nextId(), timestamp = now, projectId = id, sessionId = id,
+                    name = request.name, role = SessionRole.DRIVER,
+                ))
+                cloner?.accept(projectPath)
+                return ProjectResult.Success(summary)
+            } catch (failure: Throwable) {
+                if (cloner != null) {
+                    cleanupFailedClone(id, projectPath, locker, cloner, failure)
+                }
+                throw failure
+            }
         }
 
         override suspend fun open(projectId: String): ProjectResult {

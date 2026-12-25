@@ -1,6 +1,7 @@
 package dev.aidos.ui.frontdoors.projects
 
 import dev.aidos.ui.layout.FormFactor
+import dev.aidos.api.ProjectCloneProgress
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -216,6 +217,7 @@ fun ProjectHubScreen(
             draft = draft,
             creating = state.creating,
             error = state.createError,
+            progress = state.cloneProgress,
             onChange = { presenter.send(ProjectHubIntent.EditNewProject(it)) },
             onSubmit = { presenter.send(ProjectHubIntent.SubmitNewProject) },
             onDismiss = { presenter.send(ProjectHubIntent.CloseNewProject) },
@@ -228,12 +230,13 @@ private fun NewProjectDialog(
     draft: NewProjectDraft,
     creating: Boolean,
     error: String?,
+    progress: ProjectCloneProgress?,
     onChange: (NewProjectDraft) -> Unit,
     onSubmit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        onDismissRequest = { if (!creating) onDismiss() },
+        onDismissRequest = onDismiss,
         title = { Text("New project") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.sm)) {
@@ -262,6 +265,27 @@ private fun NewProjectDialog(
                         Text(label)
                     }
                 }
+                if (draft.type == "code") {
+                    OutlinedTextField(
+                        value = draft.cloneUrl,
+                        onValueChange = { onChange(draft.copy(cloneUrl = it)) },
+                        label = { Text("Clone from URL (optional)") },
+                        placeholder = { Text("https://example.com/owner/repository.git") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                progress?.let {
+                    Text(
+                        text = if (it.total > 0) {
+                            "${it.task}: ${it.completed}/${it.total}"
+                        } else {
+                            "${it.task}…"
+                        },
+                        style = AidosTypography.baseTypography.bodySmall,
+                        color = Color(0xFFCBD5E1),
+                    )
+                }
                 error?.let {
                     Text(
                         text = it,
@@ -273,11 +297,11 @@ private fun NewProjectDialog(
         },
         confirmButton = {
             Button(onClick = onSubmit, enabled = !creating) {
-                Text(if (creating) "Creating…" else "Create")
+                Text(if (creating && draft.cloneUrl.isNotBlank()) "Cloning…" else if (creating) "Creating…" else "Create")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !creating) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }

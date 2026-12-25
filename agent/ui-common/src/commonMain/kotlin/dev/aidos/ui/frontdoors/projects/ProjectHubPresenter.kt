@@ -2,6 +2,7 @@ package dev.aidos.ui.frontdoors.projects
 
 import dev.aidos.api.CreateProjectRequest
 import dev.aidos.api.ProjectCommands
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.ProjectLocation
 import dev.aidos.api.ProjectResult
 import dev.aidos.api.ProjectSummary
@@ -13,7 +14,10 @@ import dev.aidos.ui.workspace.GraphSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +35,7 @@ data class NewProjectDraft(
     val name: String = "",
     val description: String = "",
     val type: String = "generic",
+    val cloneUrl: String = "",
 )
 
 data class ProjectHubUiState(
@@ -41,6 +46,7 @@ data class ProjectHubUiState(
     val newProject: NewProjectDraft? = null,
     val creating: Boolean = false,
     val createError: String? = null,
+    val cloneProgress: ProjectCloneProgress? = null,
     /** Set when a project was created; the screen switches to it and then sends [ProjectHubIntent.ConsumeCreated]. */
     val createdProjectId: String? = null,
 )
@@ -67,6 +73,7 @@ class ProjectHubPresenter(
 
     private val _state = MutableStateFlow(ProjectHubUiState(isLoading = true))
     override val state: StateFlow<ProjectHubUiState> = _state.asStateFlow()
+    private var createJob: Job? = null
 
     init {
         loadProjects()
@@ -89,8 +96,12 @@ class ProjectHubPresenter(
             is ProjectHubIntent.OpenNewProject -> _state.update {
                 it.copy(newProject = NewProjectDraft(), createError = null)
             }
-            is ProjectHubIntent.CloseNewProject -> _state.update {
-                it.copy(newProject = null, createError = null, creating = false)
+            is ProjectHubIntent.CloseNewProject -> {
+                createJob?.cancel()
+                createJob = null
+                _state.update {
+                    it.copy(newProject = null, createError = null, creating = false, cloneProgress = null)
+                }
             }
             is ProjectHubIntent.EditNewProject -> _state.update {
                 it.copy(newProject = intent.draft, createError = null)
@@ -124,8 +135,8 @@ class ProjectHubPresenter(
             _state.update { it.copy(createError = "Name is required") }
             return
         }
-        _state.update { it.copy(creating = true, createError = null) }
-        scope.launch(ioDispatcher) {
+        _state.update { it.copy(creating = true, createError = null, cloneProgress = null) }
+        val job = scope.launch(ioDispatcher, start = CoroutineStart.LAZY) {
             try {
                 val slug = ProjectSlugs.unique(
                     ProjectSlugs.from(name),
@@ -134,27 +145,48 @@ class ProjectHubPresenter(
                 val request = CreateProjectRequest(
                     name = name,
                     description = draft.description.trim(),
-                    location = ProjectLocation.RuntimeManaged(slug),
-                    initGit = draft.type == "code",
+                    location = draft.cloneUrl.trim().takeIf {
+                        draft.type == "code" && it.isNotEmpty()
+                    }?.let {
+                        ProjectLocation.CloneOf(it, slug)
+                    } ?: ProjectLocation.RuntimeManaged(slug),
+                    initGit = draft.type == "code" && draft.cloneUrl.isBlank(),
                     projectType = draft.type,
                 )
-                when (val result = projectCommands.create(request)) {
+                when (val result = projectCommands.create(request) { progress ->
+                    _state.update { it.copy(cloneProgress = progress) }
+                }) {
                     is ProjectResult.Success -> {
                         _state.update {
-                            it.copy(creating = false, newProject = null, createdProjectId = result.project.id)
+                            it.copy(
+                                creating = false,
+                                newProject = null,
+                                cloneProgress = null,
+                                createdProjectId = result.project.id,
+                            )
                         }
                         loadProjects()
                     }
                     is ProjectResult.Error -> _state.update {
-                        it.copy(creating = false, createError = result.message)
+                        it.copy(creating = false, cloneProgress = null, createError = result.message)
                     }
                 }
             } catch (c: CancellationException) {
                 throw c
             } catch (t: Throwable) {
-                _state.update { it.copy(creating = false, createError = t.message ?: "Could not create the project") }
+                _state.update {
+                    it.copy(
+                        creating = false,
+                        cloneProgress = null,
+                        createError = t.message ?: "Could not create the project",
+                    )
+                }
+            } finally {
+                if (createJob === currentCoroutineContext()[Job]) createJob = null
             }
         }
+        createJob = job
+        job.start()
     }
 
     companion object {

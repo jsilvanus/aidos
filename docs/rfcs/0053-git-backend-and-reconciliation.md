@@ -318,8 +318,11 @@ adopted on all profiles or none.
 ```yaml
 files:
   - agent/git/src/jvmMain/kotlin/dev/aidos/git/GitTool.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/JGitProjectCloner.kt
+  - agent/git/src/jvmMain/kotlin/dev/aidos/git/ValidatingHttpConnectionFactory.kt
   - agent/git/src/jvmMain/kotlin/dev/aidos/git/Reconciliation.kt
   - agent/git/src/jvmTest/kotlin/dev/aidos/git/GitToolTest.kt
+  - agent/git/src/jvmTest/kotlin/dev/aidos/git/JGitProjectClonerTest.kt
   - agent/git/src/jvmTest/kotlin/dev/aidos/git/ReconciliationTest.kt
   - agent/worker/src/jvmMain/kotlin/dev/aidos/worker/TreelessWorker.kt
   - agent/worker/src/jvmTest/kotlin/dev/aidos/worker/TreelessWorkerTest.kt

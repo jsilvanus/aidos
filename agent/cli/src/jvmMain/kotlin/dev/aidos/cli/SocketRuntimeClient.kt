@@ -30,6 +30,7 @@ import dev.aidos.api.UiManifestRecord
 import dev.aidos.api.ParkedEgressRequest
 import dev.aidos.api.PendingCapabilityRequest
 import dev.aidos.api.ProjectCommands
+import dev.aidos.api.ProjectCloneProgress
 import dev.aidos.api.StartNodeRunResult
 import dev.aidos.api.ProjectDetail
 import dev.aidos.api.ProjectResult
@@ -65,6 +66,10 @@ import dev.aidos.intent.SnapshotReconcileResult
 import dev.aidos.kernel.FileDiff
 import dev.aidos.kernel.PlatformProfile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -183,6 +188,48 @@ class SocketRuntimeClient(
         }
     }
 
+    private suspend fun callWithCloneProgress(
+        method: String,
+        params: JsonObject,
+        onCloneProgress: (ProjectCloneProgress) -> Unit,
+    ): JsonElement = withContext(Dispatchers.IO) {
+        val (channel, reader, output) = handshake()
+        val cancellationWatcher = CoroutineScope(currentCoroutineContext()).launch {
+            try {
+                awaitCancellation()
+            } finally {
+                runCatching { channel.close() }
+            }
+        }
+        try {
+            val id = UUID.randomUUID().toString()
+            val progressParams = buildJsonObject {
+                params.forEach { (key, value) -> put(key, value) }
+                put("reportCloneProgress", true)
+            }
+            writeLine(output, buildJsonObject { put("id", id); put("method", method); put("params", progressParams) })
+            while (true) {
+                val line = reader.readLine() ?: throw SocketConnectionException("daemon closed the connection")
+                val response = runCatching { Json.parseToJsonElement(line).jsonObject }
+                    .getOrElse { throw SocketConnectionException("malformed response: $line") }
+                if (response["type"]?.jsonPrimitive?.content == "cloneProgress") {
+                    onCloneProgress(Wire.decodeProjectCloneProgress(response["progress"]!!.jsonObject))
+                    continue
+                }
+                if (response["ok"]?.jsonPrimitive?.boolean != true) {
+                    val error = response["error"]?.jsonObject
+                    val code = error?.get("code")?.jsonPrimitive?.content ?: "unknown"
+                    val message = error?.get("message")?.jsonPrimitive?.content ?: line
+                    throw SocketConnectionException("$code: $message")
+                }
+                return@withContext response["result"] ?: JsonNull
+            }
+        } finally {
+            cancellationWatcher.cancel()
+            runCatching { channel.close() }
+        }
+    }
+
     /** RFC-0115: the daemon's vault. Returns (mode, locked); `mode` is `os` or `passphrase`. */
     fun vaultStatus(): Pair<String, Boolean> = vaultState(call(Methods.VAULT_STATUS, JsonObject(emptyMap())))
 
@@ -204,6 +251,17 @@ class SocketRuntimeClient(
         override suspend fun create(request: CreateProjectRequest): ProjectResult = withContext(Dispatchers.IO) {
             Wire.decodeProjectResult(call(Methods.PROJECTS_CREATE, Wire.encodeCreateProjectRequest(request)).jsonObject)
         }
+        override suspend fun create(
+            request: CreateProjectRequest,
+            onCloneProgress: (ProjectCloneProgress) -> Unit,
+        ): ProjectResult =
+            Wire.decodeProjectResult(
+                callWithCloneProgress(
+                    Methods.PROJECTS_CREATE,
+                    Wire.encodeCreateProjectRequest(request),
+                    onCloneProgress,
+                ).jsonObject,
+            )
         override suspend fun open(projectId: String): ProjectResult = withContext(Dispatchers.IO) {
             Wire.decodeProjectResult(call(Methods.PROJECTS_OPEN, buildJsonObject { put("projectId", projectId) }).jsonObject)
         }
